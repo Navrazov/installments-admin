@@ -12,7 +12,7 @@ import type { User, PaginatedResponse } from '../../types';
 
 export function PartnersPage() {
   const { user: currentUser } = useAuth();
-  const isSuperAdmin = currentUser?.role === 'SUPER_ADMIN';
+  const isSuperAdmin = currentUser?.role === 'SUPER_ADMIN' || currentUser?.role === 'super_admin';
   const queryClient = useQueryClient();
 
   const [page, setPage] = useState(1);

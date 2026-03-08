@@ -4,7 +4,14 @@ import type { LoginRequest, LoginResponse, User } from '../types';
 export const authApi = {
   login: async (data: LoginRequest): Promise<LoginResponse> => {
     const response = await apiClient.post('/auth/login', data);
-    return response.data;
+    const raw = response.data;
+    // Normalize: backend returns flat { accessToken, refreshToken, user }
+    // but admin expects { tokens: { accessToken, refreshToken }, user }
+    if (raw.tokens) return raw;
+    return {
+      tokens: { accessToken: raw.accessToken, refreshToken: raw.refreshToken },
+      user: raw.user,
+    };
   },
 
   logout: async (): Promise<void> => {

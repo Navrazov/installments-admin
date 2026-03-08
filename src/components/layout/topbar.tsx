@@ -27,7 +27,7 @@ export function Topbar() {
     navigate('/login');
   };
 
-  const roleName = user?.role === 'SUPER_ADMIN' ? 'Супер-админ' : 'Админ-партнёр';
+  const roleName = (user?.role === 'SUPER_ADMIN' || user?.role === 'super_admin') ? 'Супер-админ' : 'Админ-партнёр';
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-card)]/80 backdrop-blur-lg px-6">

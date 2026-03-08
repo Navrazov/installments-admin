@@ -13,7 +13,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const ALLOWED_ROLES = ['SUPER_ADMIN', 'ADMIN_PARTNER'];
+const ALLOWED_ROLES = ['SUPER_ADMIN', 'ADMIN_PARTNER', 'super_admin', 'admin_partner'];
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -48,8 +48,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!ALLOWED_ROLES.includes(response.user.role)) {
       throw new Error('Недостаточно прав для доступа к админ-панели');
     }
-    localStorage.setItem('admin_access_token', response.tokens.accessToken);
-    localStorage.setItem('admin_refresh_token', response.tokens.refreshToken);
+    const accessToken = response.tokens?.accessToken ?? (response as any).accessToken;
+    const refreshToken = response.tokens?.refreshToken ?? (response as any).refreshToken;
+    localStorage.setItem('admin_access_token', accessToken);
+    localStorage.setItem('admin_refresh_token', refreshToken);
     setUser(response.user);
   };
 

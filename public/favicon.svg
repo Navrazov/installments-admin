@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <!-- Shield -->
+  <path d="M32 10 L50 20 V36 C50 48 32 54 32 54 C32 54 14 48 14 36 V20 Z" fill="none" stroke="#6366f1" stroke-width="2.5"/>
+  <path d="M32 14 L47 22.5 V35.5 C47 45.5 32 50.5 32 50.5 C32 50.5 17 45.5 17 35.5 V22.5 Z" fill="rgba(99,102,241,0.15)"/>
+  <!-- Star in shield -->
+  <path d="M32 24 L34.5 30 L41 30.5 L36 35 L37.5 41.5 L32 38 L26.5 41.5 L28 35 L23 30.5 L29.5 30 Z" fill="#6366f1"/>
+</svg>

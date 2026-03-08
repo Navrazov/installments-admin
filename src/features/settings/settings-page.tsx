@@ -8,7 +8,7 @@ export function SettingsPage() {
   const { user } = useAuth();
   const { theme, setTheme } = useTheme();
 
-  const roleName = user?.role === 'SUPER_ADMIN' ? 'Супер-администратор' : 'Админ-партнёр';
+  const roleName = (user?.role === 'SUPER_ADMIN' || user?.role === 'super_admin') ? 'Супер-администратор' : 'Админ-партнёр';
 
   const themeOptions = [
     { value: 'light' as const, label: 'Светлая', icon: Sun },
