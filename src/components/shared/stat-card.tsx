@@ -14,14 +14,14 @@ export function StatCard({ title, value, icon: Icon, description, trend, classNa
   return (
     <div
       className={cn(
-        'rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-sm',
+        'rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-sm hover:shadow-md transition-all duration-200',
         className
       )}
     >
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium text-[var(--color-muted-foreground)]">{title}</p>
-        <div className="rounded-lg bg-indigo-500/10 p-2">
-          <Icon className="h-5 w-5 text-indigo-500" />
+        <div className="rounded-lg bg-[var(--color-primary)]/10 p-2">
+          <Icon className="h-5 w-5 text-[var(--color-primary)]" />
         </div>
       </div>
       <div className="mt-3">
@@ -30,7 +30,7 @@ export function StatCard({ title, value, icon: Icon, description, trend, classNa
           <p
             className={cn(
               'text-xs mt-1 font-medium',
-              trend.positive ? 'text-green-500' : 'text-red-500'
+              trend.positive ? 'text-[var(--color-success)]' : 'text-[var(--color-destructive)]'
             )}
           >
             {trend.positive ? '+' : ''}{trend.value}% за месяц

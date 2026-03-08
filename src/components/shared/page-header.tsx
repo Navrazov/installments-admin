@@ -8,7 +8,7 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, description, action }: PageHeaderProps) {
   return (
-    <div className="flex items-center justify-between mb-6">
+    <div className="flex items-center justify-between mb-6 animate-in">
       <div>
         <h1 className="text-2xl font-bold text-[var(--color-foreground)]">{title}</h1>
         {description && (

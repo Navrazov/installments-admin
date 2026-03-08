@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Search } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { Input } from '../ui/input';
+import { Button } from '../ui/button';
+import { Skeleton } from '../ui/skeleton';
 
 export interface Column<T> {
   key: string;
@@ -50,12 +53,12 @@ export function DataTable<T extends Record<string, unknown>>({
         <div className="p-4 border-b border-[var(--color-border)]">
           <div className="relative max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--color-muted-foreground)]" />
-            <input
+            <Input
               type="text"
               value={searchValue}
               onChange={(e) => handleSearch(e.target.value)}
               placeholder={searchPlaceholder}
-              className="w-full pl-10 pr-4 py-2 text-sm rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-foreground)] placeholder:text-[var(--color-muted-foreground)] focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+              className="pl-10"
             />
           </div>
         </div>
@@ -80,14 +83,15 @@ export function DataTable<T extends Record<string, unknown>>({
           </thead>
           <tbody>
             {isLoading ? (
-              <tr>
-                <td colSpan={columns.length} className="px-4 py-12 text-center">
-                  <div className="flex items-center justify-center gap-2 text-[var(--color-muted-foreground)]">
-                    <div className="h-5 w-5 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
-                    Загрузка...
-                  </div>
-                </td>
-              </tr>
+              Array.from({ length: 5 }).map((_, rowIdx) => (
+                <tr key={rowIdx} className="border-b border-[var(--color-border)] last:border-0">
+                  {columns.map((col) => (
+                    <td key={col.key} className="px-4 py-3">
+                      <Skeleton className="h-4 w-full" />
+                    </td>
+                  ))}
+                </tr>
+              ))
             ) : data.length === 0 ? (
               <tr>
                 <td colSpan={columns.length} className="px-4 py-12 text-center text-[var(--color-muted-foreground)]">
@@ -124,37 +128,45 @@ export function DataTable<T extends Record<string, unknown>>({
             Показано {(page - 1) * limit + 1}–{Math.min(page * limit, total)} из {total}
           </p>
           <div className="flex items-center gap-1">
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => onPageChange?.(1)}
               disabled={page <= 1}
-              className="p-1.5 rounded-lg hover:bg-[var(--color-muted)] disabled:opacity-30 disabled:cursor-not-allowed"
+              className="h-8 w-8"
             >
               <ChevronsLeft className="h-4 w-4" />
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => onPageChange?.(page - 1)}
               disabled={page <= 1}
-              className="p-1.5 rounded-lg hover:bg-[var(--color-muted)] disabled:opacity-30 disabled:cursor-not-allowed"
+              className="h-8 w-8"
             >
               <ChevronLeft className="h-4 w-4" />
-            </button>
+            </Button>
             <span className="px-3 py-1 text-sm font-medium">
               {page} / {totalPages}
             </span>
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => onPageChange?.(page + 1)}
               disabled={page >= totalPages}
-              className="p-1.5 rounded-lg hover:bg-[var(--color-muted)] disabled:opacity-30 disabled:cursor-not-allowed"
+              className="h-8 w-8"
             >
               <ChevronRight className="h-4 w-4" />
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => onPageChange?.(totalPages)}
               disabled={page >= totalPages}
-              className="p-1.5 rounded-lg hover:bg-[var(--color-muted)] disabled:opacity-30 disabled:cursor-not-allowed"
+              className="h-8 w-8"
             >
               <ChevronsRight className="h-4 w-4" />
-            </button>
+            </Button>
           </div>
         </div>
       )}

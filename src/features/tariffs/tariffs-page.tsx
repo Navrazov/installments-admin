@@ -89,7 +89,7 @@ const tierColors = {
 
 export function TariffsPage() {
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 animate-in">
       <PageHeader
         title="Тарифы"
         description="Тарифные планы платформы (только просмотр)"
@@ -103,7 +103,7 @@ export function TariffsPage() {
           return (
             <div
               key={tariff.tier}
-              className="relative rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] overflow-hidden"
+              className="relative rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] overflow-hidden hover:shadow-lg transition-all duration-200"
             >
               {/* Header */}
               <div className={cn('bg-gradient-to-r p-6 text-white', gradient)}>
@@ -124,7 +124,7 @@ export function TariffsPage() {
                 <ul className="space-y-3">
                   {tariff.features.map((feature) => (
                     <li key={feature} className="flex items-start gap-2 text-sm">
-                      <Check className="h-4 w-4 mt-0.5 text-green-500 shrink-0" />
+                      <Check className="h-4 w-4 mt-0.5 text-[var(--color-success)] shrink-0" />
                       <span>{feature}</span>
                     </li>
                   ))}
@@ -155,7 +155,7 @@ export function TariffsPage() {
                 </th>
                 <th className="px-6 py-4 text-center text-sm font-semibold">
                   <span className="inline-flex items-center gap-1.5">
-                    <Zap className="h-4 w-4 text-indigo-500" /> Pro
+                    <Zap className="h-4 w-4 text-[var(--color-primary)]" /> Pro
                   </span>
                 </th>
                 <th className="px-6 py-4 text-center text-sm font-semibold">
@@ -167,7 +167,7 @@ export function TariffsPage() {
             </thead>
             <tbody>
               {featureMatrix.map((feature) => (
-                <tr key={feature.name} className="border-b border-[var(--color-border)] last:border-0">
+                <tr key={feature.name} className="border-b border-[var(--color-border)] last:border-0 hover:bg-[var(--color-muted)] transition-colors">
                   <td className="px-6 py-3 text-sm">{feature.name}</td>
                   <td className="px-6 py-3 text-center">
                     <FeatureValue value={feature.basic} />
@@ -193,7 +193,7 @@ function FeatureValue({ value }: { value: boolean | string }) {
     return <span className="text-sm font-medium">{value}</span>;
   }
   return value ? (
-    <Check className="h-5 w-5 text-green-500 mx-auto" />
+    <Check className="h-5 w-5 text-[var(--color-success)] mx-auto" />
   ) : (
     <X className="h-5 w-5 text-[var(--color-muted-foreground)] opacity-30 mx-auto" />
   );

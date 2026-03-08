@@ -1,5 +1,6 @@
 import { AlertTriangle, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { Button } from '../ui/button';
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -29,13 +30,15 @@ export function ConfirmDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-md rounded-xl bg-[var(--color-card)] border border-[var(--color-border)] p-6 shadow-xl">
-        <button
+      <div className="relative z-10 w-full max-w-md rounded-xl bg-[var(--color-card)] border border-[var(--color-border)] p-6 shadow-xl animate-in">
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={onClose}
-          className="absolute top-4 right-4 p-1 rounded-lg hover:bg-[var(--color-muted)]"
+          className="absolute top-4 right-4 h-8 w-8"
         >
           <X className="h-4 w-4" />
-        </button>
+        </Button>
 
         <div className="flex items-start gap-4">
           {variant !== 'default' && (
@@ -60,24 +63,18 @@ export function ConfirmDialog({
         </div>
 
         <div className="mt-6 flex items-center justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
             disabled={isLoading}
-            className="px-4 py-2 text-sm font-medium rounded-lg border border-[var(--color-border)] hover:bg-[var(--color-muted)] transition-colors disabled:opacity-50"
           >
             {cancelText}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant={variant === 'danger' ? 'destructive' : 'default'}
             onClick={onConfirm}
             disabled={isLoading}
-            className={cn(
-              'px-4 py-2 text-sm font-medium rounded-lg text-white transition-colors disabled:opacity-50',
-              variant === 'danger'
-                ? 'bg-red-600 hover:bg-red-700'
-                : variant === 'warning'
-                ? 'bg-amber-600 hover:bg-amber-700'
-                : 'bg-indigo-600 hover:bg-indigo-700'
-            )}
+            className={variant === 'warning' ? 'bg-amber-600 hover:bg-amber-700 text-white' : undefined}
           >
             {isLoading ? (
               <span className="flex items-center gap-2">
@@ -87,7 +84,7 @@ export function ConfirmDialog({
             ) : (
               confirmText
             )}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

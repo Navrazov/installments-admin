@@ -18,6 +18,7 @@ import {
 } from 'recharts';
 import { reportsApi } from '../../api/reports';
 import { PageHeader } from '../../components/shared/page-header';
+import { SkeletonStats } from '../../components/ui/skeleton';
 import { formatCurrency, formatNumber } from '../../lib/utils';
 import type { GlobalDashboardStats } from '../../types';
 
@@ -73,13 +74,22 @@ const tooltipStyle = {
 };
 
 export function AnalyticsPage() {
-  const { data: stats } = useQuery<GlobalDashboardStats>({
+  const { data: stats, isLoading } = useQuery<GlobalDashboardStats>({
     queryKey: ['global-analytics'],
     queryFn: reportsApi.globalDashboard,
     placeholderData: mockStats,
   });
 
   const data = stats || mockStats;
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6 animate-in">
+        <PageHeader title="Глобальная аналитика" description="Аналитика по всей платформе" />
+        <SkeletonStats count={4} />
+      </div>
+    );
+  }
 
   const pieData = data.orgsByTier.map((item) => ({
     name: TIER_LABELS[item.tier] || item.tier,
@@ -88,7 +98,7 @@ export function AnalyticsPage() {
   }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-in">
       <PageHeader
         title="Глобальная аналитика"
         description="Аналитика по всей платформе"
@@ -236,13 +246,13 @@ export function AnalyticsPage() {
               {data.topOrganizations.map((org, idx) => (
                 <tr key={org.id} className="border-b border-[var(--color-border)] last:border-0 hover:bg-[var(--color-muted)] transition-colors">
                   <td className="px-4 py-3">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-600/10 text-xs font-bold text-indigo-600">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--color-primary)]/10 text-xs font-bold text-[var(--color-primary)]">
                       {idx + 1}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-sm font-medium">{org.name}</td>
                   <td className="px-4 py-3 text-sm text-right">{formatNumber(org.deals)}</td>
-                  <td className="px-4 py-3 text-sm text-right font-semibold text-indigo-600">{formatCurrency(org.revenue)}</td>
+                  <td className="px-4 py-3 text-sm text-right font-semibold text-[var(--color-primary)]">{formatCurrency(org.revenue)}</td>
                 </tr>
               ))}
             </tbody>
@@ -255,7 +265,7 @@ export function AnalyticsPage() {
 
 function SummaryCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-5">
+    <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 hover:shadow-md transition-all duration-200">
       <p className="text-sm text-[var(--color-muted-foreground)]">{label}</p>
       <p className="text-2xl font-bold mt-1">{value}</p>
     </div>

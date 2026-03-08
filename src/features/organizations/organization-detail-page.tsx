@@ -14,6 +14,8 @@ import {
 import { toast } from 'sonner';
 import { organizationsApi } from '../../api/organizations';
 import { ConfirmDialog } from '../../components/shared/confirm-dialog';
+import { Button } from '../../components/ui/button';
+import { SkeletonStats, SkeletonCard } from '../../components/ui/skeleton';
 import { formatDate, formatNumber, cn } from '../../lib/utils';
 import type { Organization, Branch, User, SubscriptionTier } from '../../types';
 
@@ -27,7 +29,7 @@ const STATUS_BADGE: Record<string, { label: string; className: string }> = {
   ACTIVE: { label: 'Активна', className: 'bg-green-500/10 text-green-600' },
   SUSPENDED: { label: 'Приостановлена', className: 'bg-red-500/10 text-red-600' },
   TRIAL: { label: 'Пробный период', className: 'bg-blue-500/10 text-blue-600' },
-  EXPIRED: { label: 'Истекла', className: 'bg-gray-500/10 text-gray-600' },
+  EXPIRED: { label: 'Истекла', className: 'bg-[var(--color-muted-foreground)]/10 text-[var(--color-muted-foreground)]' },
 };
 
 export function OrganizationDetailPage() {
@@ -89,8 +91,9 @@ export function OrganizationDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-500 border-t-transparent" />
+      <div className="space-y-6 animate-in">
+        <SkeletonStats count={2} />
+        <SkeletonCard />
       </div>
     );
   }
@@ -108,15 +111,16 @@ export function OrganizationDetailPage() {
   const statusBadge = STATUS_BADGE[org.subscriptionStatus];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-in">
       {/* Header */}
       <div className="flex items-center gap-4">
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={() => navigate('/organizations')}
-          className="rounded-lg p-2 hover:bg-[var(--color-muted)] transition-colors"
         >
           <ArrowLeft className="h-5 w-5" />
-        </button>
+        </Button>
         <div className="flex-1">
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-bold">{org.name}</h1>
@@ -131,21 +135,23 @@ export function OrganizationDetailPage() {
         </div>
         <div className="flex gap-2">
           {org.status === 'ACTIVE' ? (
-            <button
+            <Button
+              variant="ghost"
               onClick={() => setConfirmAction('suspend')}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-red-500/10 text-red-600 hover:bg-red-500/20 transition-colors"
+              className="bg-red-500/10 text-red-600 hover:bg-red-500/20"
             >
-              <PauseCircle className="h-4 w-4" />
+              <PauseCircle className="h-4 w-4 mr-2" />
               Приостановить
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button
+              variant="ghost"
               onClick={() => setConfirmAction('activate')}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-green-500/10 text-green-600 hover:bg-green-500/20 transition-colors"
+              className="bg-green-500/10 text-green-600 hover:bg-green-500/20"
             >
-              <PlayCircle className="h-4 w-4" />
+              <PlayCircle className="h-4 w-4 mr-2" />
               Активировать
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -155,7 +161,7 @@ export function OrganizationDetailPage() {
         {/* Org info */}
         <div className="lg:col-span-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6">
           <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-            <Building2 className="h-5 w-5 text-indigo-500" />
+            <Building2 className="h-5 w-5 text-[var(--color-primary)]" />
             Информация об организации
           </h3>
           <div className="grid grid-cols-2 gap-4">
@@ -217,21 +223,21 @@ export function OrganizationDetailPage() {
             const badge = TIER_BADGE[tier];
             const isActive = org.subscriptionTier === tier;
             return (
-              <button
+              <Button
                 key={tier}
+                variant="outline"
                 onClick={() => !isActive && setTierChangeTarget(tier)}
                 disabled={isActive}
                 className={cn(
-                  'flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium border transition-all',
                   isActive
-                    ? 'border-indigo-500 bg-indigo-500/10 text-indigo-600 cursor-default'
-                    : 'border-[var(--color-border)] hover:border-indigo-500/50 hover:bg-[var(--color-muted)]'
+                    ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-primary)] cursor-default'
+                    : 'hover:border-[var(--color-primary)]/50 hover:bg-[var(--color-muted)]'
                 )}
               >
-                <Zap className="h-4 w-4" />
+                <Zap className="h-4 w-4 mr-2" />
                 {badge.label}
-                {isActive && <span className="text-xs opacity-60">(текущий)</span>}
-              </button>
+                {isActive && <span className="text-xs opacity-60 ml-1">(текущий)</span>}
+              </Button>
             );
           })}
         </div>
@@ -240,7 +246,7 @@ export function OrganizationDetailPage() {
       {/* Users */}
       <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6">
         <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          <Users className="h-5 w-5 text-indigo-500" />
+          <Users className="h-5 w-5 text-[var(--color-primary)]" />
           Пользователи ({users.length})
         </h3>
         {users.length === 0 ? (
@@ -281,7 +287,7 @@ export function OrganizationDetailPage() {
       {/* Branches */}
       <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6">
         <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          <GitBranch className="h-5 w-5 text-indigo-500" />
+          <GitBranch className="h-5 w-5 text-[var(--color-primary)]" />
           Филиалы ({branches?.length || 0})
         </h3>
         {!branches || branches.length === 0 ? (
@@ -291,7 +297,7 @@ export function OrganizationDetailPage() {
             {branches.map((branch) => (
               <div
                 key={branch.id}
-                className="rounded-lg border border-[var(--color-border)] p-4"
+                className="rounded-lg border border-[var(--color-border)] p-4 hover:shadow-sm transition-all duration-200"
               >
                 <div className="flex items-center justify-between mb-2">
                   <p className="font-medium text-sm">{branch.name}</p>

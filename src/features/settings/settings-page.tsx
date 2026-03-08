@@ -2,6 +2,9 @@ import { Moon, Sun, Monitor, User, Shield, Lock, Info } from 'lucide-react';
 import { useAuth } from '../../providers/auth-provider';
 import { useTheme } from '../../providers/theme-provider';
 import { PageHeader } from '../../components/shared/page-header';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
+import { Label } from '../../components/ui/label';
 import { cn } from '../../lib/utils';
 
 export function SettingsPage() {
@@ -17,7 +20,7 @@ export function SettingsPage() {
   ];
 
   return (
-    <div className="space-y-6 max-w-3xl">
+    <div className="space-y-6 max-w-3xl animate-in">
       <PageHeader
         title="Настройки"
         description="Управление профилем и параметрами"
@@ -26,41 +29,41 @@ export function SettingsPage() {
       {/* Profile */}
       <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6">
         <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          <User className="h-5 w-5 text-indigo-500" />
+          <User className="h-5 w-5 text-[var(--color-primary)]" />
           Профиль
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs text-[var(--color-muted-foreground)] mb-1">Имя</label>
-            <input
+            <Label className="block mb-1">Имя</Label>
+            <Input
               type="text"
               value={user?.firstName || ''}
               readOnly
-              className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-muted)] px-4 py-2.5 text-sm cursor-not-allowed"
+              className="bg-[var(--color-muted)] cursor-not-allowed"
             />
           </div>
           <div>
-            <label className="block text-xs text-[var(--color-muted-foreground)] mb-1">Фамилия</label>
-            <input
+            <Label className="block mb-1">Фамилия</Label>
+            <Input
               type="text"
               value={user?.lastName || ''}
               readOnly
-              className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-muted)] px-4 py-2.5 text-sm cursor-not-allowed"
+              className="bg-[var(--color-muted)] cursor-not-allowed"
             />
           </div>
           <div>
-            <label className="block text-xs text-[var(--color-muted-foreground)] mb-1">Email</label>
-            <input
+            <Label className="block mb-1">Email</Label>
+            <Input
               type="email"
               value={user?.email || ''}
               readOnly
-              className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-muted)] px-4 py-2.5 text-sm cursor-not-allowed"
+              className="bg-[var(--color-muted)] cursor-not-allowed"
             />
           </div>
           <div>
-            <label className="block text-xs text-[var(--color-muted-foreground)] mb-1">Роль</label>
+            <Label className="block mb-1">Роль</Label>
             <div className="flex items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-muted)] px-4 py-2.5">
-              <Shield className="h-4 w-4 text-indigo-500" />
+              <Shield className="h-4 w-4 text-[var(--color-primary)]" />
               <span className="text-sm">{roleName}</span>
             </div>
           </div>
@@ -70,43 +73,34 @@ export function SettingsPage() {
       {/* Change password */}
       <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6">
         <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          <Lock className="h-5 w-5 text-indigo-500" />
+          <Lock className="h-5 w-5 text-[var(--color-primary)]" />
           Смена пароля
         </h3>
         <div className="space-y-4 max-w-md">
           <div>
-            <label className="block text-xs text-[var(--color-muted-foreground)] mb-1">
-              Текущий пароль
-            </label>
-            <input
+            <Label className="block mb-1">Текущий пароль</Label>
+            <Input
               type="password"
               placeholder="Введите текущий пароль"
-              className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
             />
           </div>
           <div>
-            <label className="block text-xs text-[var(--color-muted-foreground)] mb-1">
-              Новый пароль
-            </label>
-            <input
+            <Label className="block mb-1">Новый пароль</Label>
+            <Input
               type="password"
               placeholder="Введите новый пароль"
-              className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
             />
           </div>
           <div>
-            <label className="block text-xs text-[var(--color-muted-foreground)] mb-1">
-              Подтвердите новый пароль
-            </label>
-            <input
+            <Label className="block mb-1">Подтвердите новый пароль</Label>
+            <Input
               type="password"
               placeholder="Повторите новый пароль"
-              className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
             />
           </div>
-          <button className="px-4 py-2.5 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 transition-colors">
+          <Button>
             Сохранить пароль
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -118,19 +112,20 @@ export function SettingsPage() {
             const Icon = option.icon;
             const isActive = theme === option.value;
             return (
-              <button
+              <Button
                 key={option.value}
+                variant="outline"
                 onClick={() => setTheme(option.value)}
                 className={cn(
-                  'flex items-center gap-2 rounded-lg border px-4 py-3 text-sm font-medium transition-all',
+                  'px-4 py-3',
                   isActive
-                    ? 'border-indigo-500 bg-indigo-500/10 text-indigo-600'
-                    : 'border-[var(--color-border)] hover:border-indigo-500/50 hover:bg-[var(--color-muted)]'
+                    ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-primary)]'
+                    : 'hover:border-[var(--color-primary)]/50 hover:bg-[var(--color-muted)]'
                 )}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-4 w-4 mr-2" />
                 {option.label}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -139,7 +134,7 @@ export function SettingsPage() {
       {/* Platform info */}
       <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6">
         <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          <Info className="h-5 w-5 text-indigo-500" />
+          <Info className="h-5 w-5 text-[var(--color-primary)]" />
           Информация о платформе
         </h3>
         <div className="space-y-3">

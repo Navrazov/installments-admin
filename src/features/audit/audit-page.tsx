@@ -4,6 +4,10 @@ import { ScrollText } from 'lucide-react';
 import { auditApi, type AuditFilters } from '../../api/audit';
 import { PageHeader } from '../../components/shared/page-header';
 import { DataTable, type Column } from '../../components/shared/data-table';
+import { CustomSelect, type SelectOption } from '../../components/ui/custom-select';
+import { CustomDatePicker } from '../../components/ui/custom-datepicker';
+import { Button } from '../../components/ui/button';
+import { Label } from '../../components/ui/label';
 import { formatDateTime, cn } from '../../lib/utils';
 import type { AuditLog, PaginatedResponse, AuditEntityType } from '../../types';
 
@@ -40,6 +44,17 @@ const ENTITY_LABELS: Record<string, string> = {
   PAYMENT: 'Платёж',
   SUBSCRIPTION: 'Подписка',
 };
+
+const ENTITY_TYPE_OPTIONS: SelectOption[] = [
+  { value: '', label: 'Все сущности' },
+  { value: 'USER', label: 'Пользователь' },
+  { value: 'ORGANIZATION', label: 'Организация' },
+  { value: 'BRANCH', label: 'Филиал' },
+  { value: 'CLIENT', label: 'Клиент' },
+  { value: 'DEAL', label: 'Сделка' },
+  { value: 'PAYMENT', label: 'Платёж' },
+  { value: 'SUBSCRIPTION', label: 'Подписка' },
+];
 
 export function AuditPage() {
   const [page, setPage] = useState(1);
@@ -91,7 +106,7 @@ export function AuditPage() {
         <span
           className={cn(
             'inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium',
-            ACTION_COLORS[log.action] || 'bg-gray-500/10 text-gray-600'
+            ACTION_COLORS[log.action] || 'bg-[var(--color-muted)] text-[var(--color-muted-foreground)]'
           )}
         >
           {ACTION_LABELS[log.action] || log.action}
@@ -126,7 +141,7 @@ export function AuditPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-in">
       <PageHeader
         title="Журнал действий"
         description="Глобальный аудит действий на платформе"
@@ -140,62 +155,49 @@ export function AuditPage() {
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
-        <select
-          value={entityType}
-          onChange={(e) => {
-            setEntityType(e.target.value as AuditEntityType | '');
+        <CustomSelect
+          options={ENTITY_TYPE_OPTIONS}
+          value={ENTITY_TYPE_OPTIONS.find(o => o.value === entityType) || null}
+          onChange={(opt) => {
+            setEntityType((opt?.value || '') as AuditEntityType | '');
             setPage(1);
           }}
-          className="rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-        >
-          <option value="">Все сущности</option>
-          <option value="USER">Пользователь</option>
-          <option value="ORGANIZATION">Организация</option>
-          <option value="BRANCH">Филиал</option>
-          <option value="CLIENT">Клиент</option>
-          <option value="DEAL">Сделка</option>
-          <option value="PAYMENT">Платёж</option>
-          <option value="SUBSCRIPTION">Подписка</option>
-        </select>
+        />
 
         <div className="flex items-center gap-2">
-          <label className="text-sm text-[var(--color-muted-foreground)]">С:</label>
-          <input
-            type="date"
+          <Label className="text-[var(--color-muted-foreground)]">С:</Label>
+          <CustomDatePicker
             value={dateFrom}
-            onChange={(e) => {
-              setDateFrom(e.target.value);
+            onChange={(val) => {
+              setDateFrom(val);
               setPage(1);
             }}
-            className="rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
           />
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="text-sm text-[var(--color-muted-foreground)]">По:</label>
-          <input
-            type="date"
+          <Label className="text-[var(--color-muted-foreground)]">По:</Label>
+          <CustomDatePicker
             value={dateTo}
-            onChange={(e) => {
-              setDateTo(e.target.value);
+            onChange={(val) => {
+              setDateTo(val);
               setPage(1);
             }}
-            className="rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
           />
         </div>
 
         {(entityType || dateFrom || dateTo) && (
-          <button
+          <Button
+            variant="link"
             onClick={() => {
               setEntityType('');
               setDateFrom('');
               setDateTo('');
               setPage(1);
             }}
-            className="text-sm text-indigo-600 hover:underline"
           >
             Сбросить фильтры
-          </button>
+          </Button>
         )}
       </div>
 

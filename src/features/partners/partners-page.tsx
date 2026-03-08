@@ -6,6 +6,9 @@ import { usersApi } from '../../api/users';
 import { PageHeader } from '../../components/shared/page-header';
 import { DataTable, type Column } from '../../components/shared/data-table';
 import { ConfirmDialog } from '../../components/shared/confirm-dialog';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
+import { Label } from '../../components/ui/label';
 import { useAuth } from '../../providers/auth-provider';
 import { formatDate, cn } from '../../lib/utils';
 import type { User, PaginatedResponse } from '../../types';
@@ -103,7 +106,7 @@ export function PartnersPage() {
       header: 'ФИО',
       render: (u) => (
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600/10 text-xs font-bold text-indigo-600">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--color-primary)]/10 text-xs font-bold text-[var(--color-primary)]">
             {u.firstName[0]}{u.lastName[0]}
           </div>
           <span className="font-medium">{u.firstName} {u.lastName}</span>
@@ -134,25 +137,29 @@ export function PartnersPage() {
             render: (u: User) => (
               <div className="flex gap-2">
                 {u.status === 'ACTIVE' ? (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={(e) => {
                       e.stopPropagation();
                       setConfirmAction({ type: 'deactivate', user: u });
                     }}
-                    className="text-xs px-3 py-1 rounded-lg bg-red-500/10 text-red-600 hover:bg-red-500/20 transition-colors"
+                    className="bg-red-500/10 text-red-600 hover:bg-red-500/20"
                   >
                     Деактивировать
-                  </button>
+                  </Button>
                 ) : (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={(e) => {
                       e.stopPropagation();
                       setConfirmAction({ type: 'activate', user: u });
                     }}
-                    className="text-xs px-3 py-1 rounded-lg bg-green-500/10 text-green-600 hover:bg-green-500/20 transition-colors"
+                    className="bg-green-500/10 text-green-600 hover:bg-green-500/20"
                   >
                     Активировать
-                  </button>
+                  </Button>
                 )}
               </div>
             ),
@@ -162,19 +169,16 @@ export function PartnersPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-in">
       <PageHeader
         title="Партнёры"
         description="Управление админ-партнёрами платформы"
         action={
           isSuperAdmin ? (
-            <button
-              onClick={() => setInviteOpen(true)}
-              className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-500 transition-colors shadow-sm"
-            >
-              <UserPlus className="h-4 w-4" />
+            <Button onClick={() => setInviteOpen(true)}>
+              <UserPlus className="h-4 w-4 mr-2" />
               Пригласить партнёра
-            </button>
+            </Button>
           ) : undefined
         }
       />
@@ -196,62 +200,60 @@ export function PartnersPage() {
       {inviteOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setInviteOpen(false)} />
-          <div className="relative z-10 w-full max-w-md rounded-xl bg-[var(--color-card)] border border-[var(--color-border)] p-6 shadow-xl">
-            <button
+          <div className="relative z-10 w-full max-w-md rounded-xl bg-[var(--color-card)] border border-[var(--color-border)] p-6 shadow-xl animate-in">
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => setInviteOpen(false)}
-              className="absolute top-4 right-4 p-1 rounded-lg hover:bg-[var(--color-muted)]"
+              className="absolute top-4 right-4 h-8 w-8"
             >
               <X className="h-4 w-4" />
-            </button>
+            </Button>
 
             <h3 className="text-lg font-semibold mb-4">Пригласить партнёра</h3>
 
             <form onSubmit={handleInvite} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1.5">Email</label>
-                <input
+                <Label className="mb-1.5 block">Email</Label>
+                <Input
                   type="email"
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
                   placeholder="partner@example.com"
-                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1.5">Имя</label>
-                <input
+                <Label className="mb-1.5 block">Имя</Label>
+                <Input
                   type="text"
                   value={inviteFirstName}
                   onChange={(e) => setInviteFirstName(e.target.value)}
                   placeholder="Иван"
-                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1.5">Фамилия</label>
-                <input
+                <Label className="mb-1.5 block">Фамилия</Label>
+                <Input
                   type="text"
                   value={inviteLastName}
                   onChange={(e) => setInviteLastName(e.target.value)}
                   placeholder="Петров"
-                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                 />
               </div>
               <div className="flex justify-end gap-3 pt-2">
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   onClick={() => setInviteOpen(false)}
-                  className="px-4 py-2 text-sm rounded-lg border border-[var(--color-border)] hover:bg-[var(--color-muted)] transition-colors"
                 >
                   Отмена
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={inviteMutation.isPending}
-                  className="px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 transition-colors disabled:opacity-50"
                 >
                   {inviteMutation.isPending ? 'Отправка...' : 'Отправить приглашение'}
-                </button>
+                </Button>
               </div>
             </form>
           </div>

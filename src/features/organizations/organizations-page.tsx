@@ -5,6 +5,8 @@ import { Building2 } from 'lucide-react';
 import { organizationsApi, type OrganizationFilters } from '../../api/organizations';
 import { PageHeader } from '../../components/shared/page-header';
 import { DataTable, type Column } from '../../components/shared/data-table';
+import { CustomSelect, type SelectOption } from '../../components/ui/custom-select';
+import { Button } from '../../components/ui/button';
 import { formatDate, cn, formatNumber } from '../../lib/utils';
 import type { Organization, PaginatedResponse, SubscriptionTier } from '../../types';
 
@@ -18,8 +20,23 @@ const STATUS_BADGE: Record<string, { label: string; className: string }> = {
   ACTIVE: { label: 'Активна', className: 'bg-green-500/10 text-green-600 dark:text-green-400' },
   TRIAL: { label: 'Пробный', className: 'bg-blue-500/10 text-blue-600 dark:text-blue-400' },
   SUSPENDED: { label: 'Приостановлена', className: 'bg-red-500/10 text-red-600 dark:text-red-400' },
-  EXPIRED: { label: 'Истекла', className: 'bg-gray-500/10 text-gray-600 dark:text-gray-400' },
+  EXPIRED: { label: 'Истекла', className: 'bg-[var(--color-muted-foreground)]/10 text-[var(--color-muted-foreground)]' },
 };
+
+const TIER_OPTIONS: SelectOption[] = [
+  { value: '', label: 'Все тарифы' },
+  { value: 'BASIC', label: 'Basic' },
+  { value: 'PRO', label: 'Pro' },
+  { value: 'PREMIUM', label: 'Premium' },
+];
+
+const STATUS_OPTIONS: SelectOption[] = [
+  { value: '', label: 'Все статусы' },
+  { value: 'ACTIVE', label: 'Активна' },
+  { value: 'TRIAL', label: 'Пробный' },
+  { value: 'SUSPENDED', label: 'Приостановлена' },
+  { value: 'EXPIRED', label: 'Истекла' },
+];
 
 export function OrganizationsPage() {
   const navigate = useNavigate();
@@ -47,8 +64,8 @@ export function OrganizationsPage() {
       header: 'Название',
       render: (org) => (
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600/10">
-            <Building2 className="h-4 w-4 text-indigo-600" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-primary)]/10">
+            <Building2 className="h-4 w-4 text-[var(--color-primary)]" />
           </div>
           <div>
             <p className="font-medium">{org.name}</p>
@@ -105,7 +122,7 @@ export function OrganizationsPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-in">
       <PageHeader
         title="Организации"
         description="Все организации на платформе"
@@ -113,46 +130,35 @@ export function OrganizationsPage() {
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
-        <select
-          value={tierFilter}
-          onChange={(e) => {
-            setTierFilter(e.target.value as SubscriptionTier | '');
+        <CustomSelect
+          options={TIER_OPTIONS}
+          value={TIER_OPTIONS.find(o => o.value === tierFilter) || null}
+          onChange={(opt) => {
+            setTierFilter((opt?.value || '') as SubscriptionTier | '');
             setPage(1);
           }}
-          className="rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-        >
-          <option value="">Все тарифы</option>
-          <option value="BASIC">Basic</option>
-          <option value="PRO">Pro</option>
-          <option value="PREMIUM">Premium</option>
-        </select>
+        />
 
-        <select
-          value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value);
+        <CustomSelect
+          options={STATUS_OPTIONS}
+          value={STATUS_OPTIONS.find(o => o.value === statusFilter) || null}
+          onChange={(opt) => {
+            setStatusFilter(opt?.value || '');
             setPage(1);
           }}
-          className="rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-        >
-          <option value="">Все статусы</option>
-          <option value="ACTIVE">Активна</option>
-          <option value="TRIAL">Пробный</option>
-          <option value="SUSPENDED">Приостановлена</option>
-          <option value="EXPIRED">Истекла</option>
-        </select>
+        />
 
         {(tierFilter || statusFilter) && (
-          <button
+          <Button
+            variant="link"
             onClick={() => {
               setTierFilter('');
               setStatusFilter('');
               setPage(1);
             }}
-            className="text-sm text-indigo-600 hover:underline"
           >
             Сбросить фильтры
-          </button>
+          </Button>
         )}
       </div>
 

@@ -25,6 +25,7 @@ import {
 import { reportsApi } from '../../api/reports';
 import { PageHeader } from '../../components/shared/page-header';
 import { StatCard } from '../../components/shared/stat-card';
+import { SkeletonStats } from '../../components/ui/skeleton';
 import { formatCurrency, formatDateTime, formatNumber } from '../../lib/utils';
 import type { GlobalDashboardStats } from '../../types';
 
@@ -94,8 +95,9 @@ export function DashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-500 border-t-transparent" />
+      <div className="space-y-6 animate-in">
+        <PageHeader title="Дашборд" description="Обзор состояния платформы" />
+        <SkeletonStats count={4} />
       </div>
     );
   }
@@ -107,7 +109,7 @@ export function DashboardPage() {
   }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-in">
       <PageHeader
         title="Дашборд"
         description="Обзор состояния платформы"
@@ -142,7 +144,7 @@ export function DashboardPage() {
 
       {/* Status cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="flex items-center gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-5">
+        <div className="flex items-center gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 hover:shadow-md transition-all duration-200">
           <div className="rounded-full bg-green-500/10 p-3">
             <CheckCircle2 className="h-6 w-6 text-green-500" />
           </div>
@@ -151,7 +153,7 @@ export function DashboardPage() {
             <p className="text-sm text-[var(--color-muted-foreground)]">Активных организаций</p>
           </div>
         </div>
-        <div className="flex items-center gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-5">
+        <div className="flex items-center gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 hover:shadow-md transition-all duration-200">
           <div className="rounded-full bg-red-500/10 p-3">
             <PauseCircle className="h-6 w-6 text-red-500" />
           </div>
@@ -160,9 +162,9 @@ export function DashboardPage() {
             <p className="text-sm text-[var(--color-muted-foreground)]">Приостановленных</p>
           </div>
         </div>
-        <div className="flex items-center gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-5">
-          <div className="rounded-full bg-indigo-500/10 p-3">
-            <TrendingUp className="h-6 w-6 text-indigo-500" />
+        <div className="flex items-center gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 hover:shadow-md transition-all duration-200">
+          <div className="rounded-full bg-[var(--color-primary)]/10 p-3">
+            <TrendingUp className="h-6 w-6 text-[var(--color-primary)]" />
           </div>
           <div>
             <p className="text-2xl font-bold">{data.totalClients}</p>
@@ -243,7 +245,7 @@ export function DashboardPage() {
                 className="flex items-center justify-between rounded-lg p-3 hover:bg-[var(--color-muted)] transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-600/10 text-xs font-bold text-indigo-600">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--color-primary)]/10 text-xs font-bold text-[var(--color-primary)]">
                     {idx + 1}
                   </span>
                   <div>
@@ -253,7 +255,7 @@ export function DashboardPage() {
                     </p>
                   </div>
                 </div>
-                <span className="text-sm font-semibold text-indigo-600">
+                <span className="text-sm font-semibold text-[var(--color-primary)]">
                   {formatCurrency(org.revenue)}
                 </span>
               </div>
