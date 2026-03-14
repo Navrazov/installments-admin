@@ -1,6 +1,6 @@
 // ===== User & Auth =====
 
-export type UserRole = 'SUPER_ADMIN' | 'ADMIN_PARTNER' | 'OWNER' | 'ADMIN' | 'MANAGER' | 'COLLECTOR';
+export type UserRole = 'SUPER_ADMIN' | 'ADMIN_PARTNER' | 'super_admin' | 'admin_partner' | 'director' | 'manager' | 'cashier' | 'accountant' | 'security';
 
 export type UserStatus = 'ACTIVE' | 'INACTIVE' | 'INVITED';
 
