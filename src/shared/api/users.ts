@@ -9,32 +9,27 @@ export interface UserFilters extends PaginationParams {
 
 export const usersApi = {
   getAll: async (params?: UserFilters): Promise<PaginatedResponse<User>> => {
-    const response = await apiClient.get('/admin/users', { params });
+    const response = await apiClient.get('/users', { params });
     return response.data;
   },
 
   getById: async (id: string): Promise<User> => {
-    const response = await apiClient.get(`/admin/users/${id}`);
+    const response = await apiClient.get(`/users/${id}`);
     return response.data;
   },
 
   invite: async (data: InvitePartnerRequest): Promise<User> => {
-    const response = await apiClient.post('/admin/users/invite-partner', data);
+    const response = await apiClient.post('/users/invite', data);
     return response.data;
   },
 
   update: async (id: string, data: Partial<User>): Promise<User> => {
-    const response = await apiClient.patch(`/admin/users/${id}`, data);
+    const response = await apiClient.patch(`/users/${id}`, data);
     return response.data;
   },
 
   deactivate: async (id: string): Promise<User> => {
-    const response = await apiClient.post(`/admin/users/${id}/deactivate`);
-    return response.data;
-  },
-
-  activate: async (id: string): Promise<User> => {
-    const response = await apiClient.post(`/admin/users/${id}/activate`);
+    const response = await apiClient.delete(`/users/${id}`);
     return response.data;
   },
 };
