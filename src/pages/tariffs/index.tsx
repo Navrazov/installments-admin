@@ -7,7 +7,7 @@ const tariffs: TariffPlan[] = [
   {
     tier: 'BASIC',
     name: 'Basic',
-    price: 15000,
+    price: 2990,
     maxUsers: 5,
     maxBranches: 1,
     maxDealsPerMonth: 100,
@@ -22,7 +22,7 @@ const tariffs: TariffPlan[] = [
   {
     tier: 'PRO',
     name: 'Pro',
-    price: 35000,
+    price: 6990,
     maxUsers: 20,
     maxBranches: 5,
     maxDealsPerMonth: 500,
@@ -39,7 +39,7 @@ const tariffs: TariffPlan[] = [
   {
     tier: 'PREMIUM',
     name: 'Premium',
-    price: 75000,
+    price: 14990,
     maxUsers: 100,
     maxBranches: 20,
     maxDealsPerMonth: 10000,
