@@ -1,5 +1,6 @@
 import { Check, X, Crown, Zap, Star } from 'lucide-react';
 import { PageHeader } from '@/shared/ui/page-header';
+import { Badge } from '@/shared/ui/badge';
 import { formatCurrency, cn } from '@/shared/lib/utils';
 import type { TariffPlan, TariffFeature } from '@/shared/types';
 
@@ -59,72 +60,98 @@ const tariffs: TariffPlan[] = [
 ];
 
 const featureMatrix: TariffFeature[] = [
-  { name: 'Пользователей', basic: '5', pro: '20', premium: '100' },
-  { name: 'Филиалов', basic: '1', pro: '5', premium: '20' },
-  { name: 'Сделок в месяц', basic: '100', pro: '500', premium: '10 000' },
-  { name: 'Базовая аналитика', basic: true, pro: true, premium: true },
-  { name: 'Расширенная аналитика', basic: false, pro: true, premium: true },
-  { name: 'Полная аналитика', basic: false, pro: false, premium: true },
-  { name: 'Email-поддержка', basic: true, pro: true, premium: true },
-  { name: 'Приоритетная поддержка', basic: false, pro: true, premium: true },
-  { name: 'Выделенная поддержка', basic: false, pro: false, premium: true },
-  { name: 'API доступ', basic: false, pro: true, premium: true },
-  { name: 'Экспорт данных', basic: false, pro: true, premium: true },
-  { name: 'Кастомные отчёты', basic: false, pro: false, premium: true },
-  { name: 'SLA гарантии', basic: false, pro: false, premium: true },
-  { name: 'Белый лейбл', basic: false, pro: false, premium: true },
+  { name: 'Пользователей',         basic: '5',   pro: '20',  premium: '100' },
+  { name: 'Филиалов',              basic: '1',   pro: '5',   premium: '20' },
+  { name: 'Сделок в месяц',        basic: '100', pro: '500', premium: '10 000' },
+  { name: 'Базовая аналитика',     basic: true,  pro: true,  premium: true },
+  { name: 'Расширенная аналитика', basic: false, pro: true,  premium: true },
+  { name: 'Полная аналитика',      basic: false, pro: false, premium: true },
+  { name: 'Email-поддержка',       basic: true,  pro: true,  premium: true },
+  { name: 'Приоритетная поддержка',basic: false, pro: true,  premium: true },
+  { name: 'Выделенная поддержка',  basic: false, pro: false, premium: true },
+  { name: 'API доступ',            basic: false, pro: true,  premium: true },
+  { name: 'Экспорт данных',        basic: false, pro: true,  premium: true },
+  { name: 'Кастомные отчёты',      basic: false, pro: false, premium: true },
+  { name: 'SLA гарантии',          basic: false, pro: false, premium: true },
+  { name: 'Белый лейбл',           basic: false, pro: false, premium: true },
 ];
 
-const tierIcons = {
-  BASIC: Star,
-  PRO: Zap,
+type TierKey = 'BASIC' | 'PRO' | 'PREMIUM';
+
+const tierIcons: Record<TierKey, typeof Star> = {
+  BASIC:   Star,
+  PRO:     Zap,
   PREMIUM: Crown,
 };
 
-const tierColors = {
-  BASIC: 'from-slate-500 to-slate-600',
-  PRO: 'from-indigo-500 to-purple-600',
-  PREMIUM: 'from-amber-500 to-orange-600',
+// Left rule colours per tier
+const tierRule: Record<TierKey, string> = {
+  BASIC:   'before:bg-[var(--color-ink-3)]',
+  PRO:     'before:bg-[var(--color-azure)]',
+  PREMIUM: 'before:bg-[var(--color-ochre)]',
+};
+
+type BadgeVariant = 'default' | 'destructive' | 'success' | 'warning' | 'info' | 'solid' | 'secondary' | 'outline';
+
+const tierBadgeVariant: Record<TierKey, BadgeVariant> = {
+  BASIC:   'default',
+  PRO:     'info',
+  PREMIUM: 'warning',
 };
 
 export function TariffsPage() {
   return (
     <div className="space-y-8 animate-in">
       <PageHeader
+        eyebrow="Платформа"
         title="Тарифы"
-        description="Тарифные планы платформы (только просмотр)"
+        description="Тарифные планы (только просмотр)"
       />
 
       {/* Tariff cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {tariffs.map((tariff) => {
-          const Icon = tierIcons[tariff.tier];
-          const gradient = tierColors[tariff.tier];
+          const Icon = tierIcons[tariff.tier as TierKey];
+          const tier = tariff.tier as TierKey;
           return (
             <div
               key={tariff.tier}
-              className="relative rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] overflow-hidden hover:shadow-lg transition-all duration-200"
+              className={cn(
+                'relative rounded-[var(--radius)] border border-[var(--color-rule)] bg-[var(--color-sheet)] overflow-hidden',
+                'before:content-[""] before:absolute before:left-0 before:top-0 before:bottom-0 before:w-[3px] before:rounded-[0]',
+                tierRule[tier]
+              )}
             >
               {/* Header */}
-              <div className={cn('bg-gradient-to-r p-6 text-white', gradient)}>
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="rounded-lg bg-white/20 p-2">
-                    <Icon className="h-5 w-5" />
+              <div className="px-5 pt-5 pb-4 border-b border-[var(--color-rule)]">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="rounded-[var(--radius-sm)] bg-[var(--color-paper-2)] border border-[var(--color-rule)] p-2">
+                      <Icon className="h-4 w-4 text-[var(--color-ink-2)]" strokeWidth={1.5} />
+                    </div>
+                    <h3
+                      className="text-[1.125rem] font-medium tracking-[-0.01em] text-[var(--color-ink)]"
+                      style={{ fontFamily: 'var(--font-display)' }}
+                    >
+                      {tariff.name}
+                    </h3>
                   </div>
-                  <h3 className="text-xl font-bold">{tariff.name}</h3>
+                  <Badge variant={tierBadgeVariant[tier]}>{tariff.name}</Badge>
                 </div>
                 <div className="flex items-baseline gap-1">
-                  <span className="text-3xl font-bold">{formatCurrency(tariff.price)}</span>
-                  <span className="text-sm opacity-80">/ мес</span>
+                  <span className="money text-[1.75rem] font-medium text-[var(--color-ink)]" style={{ fontFamily: 'var(--font-display)' }}>
+                    {formatCurrency(tariff.price)}
+                  </span>
+                  <span className="font-mono text-[0.75rem] text-[var(--color-ink-4)]">/ мес</span>
                 </div>
               </div>
 
               {/* Features */}
-              <div className="p-6">
-                <ul className="space-y-3">
+              <div className="px-5 py-4">
+                <ul className="space-y-2.5">
                   {tariff.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2 text-sm">
-                      <Check className="h-4 w-4 mt-0.5 text-[var(--color-success)] shrink-0" />
+                    <li key={feature} className="flex items-start gap-2.5 text-[0.875rem] text-[var(--color-ink-2)]">
+                      <Check className="h-4 w-4 mt-0.5 text-[var(--color-stamp)] shrink-0" strokeWidth={2} />
                       <span>{feature}</span>
                     </li>
                   ))}
@@ -136,46 +163,52 @@ export function TariffsPage() {
       </div>
 
       {/* Feature matrix */}
-      <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] overflow-hidden">
-        <div className="p-6 border-b border-[var(--color-border)]">
-          <h3 className="text-lg font-semibold">Сравнение тарифов</h3>
-          <p className="text-sm text-[var(--color-muted-foreground)] mt-1">
+      <div className="rounded-[var(--radius)] border border-[var(--color-rule)] bg-[var(--color-sheet)] overflow-hidden">
+        <div className="px-6 py-4 border-b border-[var(--color-rule)]">
+          <div className="section-mark">Сравнение тарифов</div>
+          <p className="text-[0.875rem] text-[var(--color-ink-3)] mt-2">
             Детальное сравнение возможностей каждого тарифного плана
           </p>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <table className="w-full divide-y divide-[var(--color-rule)]">
             <thead>
-              <tr className="border-b border-[var(--color-border)]">
-                <th className="px-6 py-4 text-left text-sm font-semibold">Функция</th>
-                <th className="px-6 py-4 text-center text-sm font-semibold">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Star className="h-4 w-4 text-slate-500" /> Basic
-                  </span>
+              <tr className="bg-[var(--color-paper-2)]/60">
+                <th className="px-5 py-2.5 text-left font-mono text-[0.625rem] font-medium uppercase tracking-[0.10em] text-[var(--color-ink-3)]">
+                  Функция
                 </th>
-                <th className="px-6 py-4 text-center text-sm font-semibold">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Zap className="h-4 w-4 text-[var(--color-primary)]" /> Pro
-                  </span>
-                </th>
-                <th className="px-6 py-4 text-center text-sm font-semibold">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Crown className="h-4 w-4 text-amber-500" /> Premium
-                  </span>
-                </th>
+                {(['BASIC', 'PRO', 'PREMIUM'] as TierKey[]).map((tier) => {
+                  const Icon = tierIcons[tier];
+                  return (
+                    <th
+                      key={tier}
+                      className="px-5 py-2.5 text-center font-mono text-[0.625rem] font-medium uppercase tracking-[0.10em] text-[var(--color-ink-3)]"
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <Icon className="h-3 w-3" strokeWidth={2} />
+                        {tier === 'BASIC' ? 'Basic' : tier === 'PRO' ? 'Pro' : 'Premium'}
+                      </span>
+                    </th>
+                  );
+                })}
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-[var(--color-rule)]">
               {featureMatrix.map((feature) => (
-                <tr key={feature.name} className="border-b border-[var(--color-border)] last:border-0 hover:bg-[var(--color-muted)] transition-colors">
-                  <td className="px-6 py-3 text-sm">{feature.name}</td>
-                  <td className="px-6 py-3 text-center">
+                <tr
+                  key={feature.name}
+                  className="hover:bg-[var(--color-highlight)]/40 transition-colors"
+                >
+                  <td className="px-5 py-3 text-[0.875rem] text-[var(--color-ink-2)]">
+                    {feature.name}
+                  </td>
+                  <td className="px-5 py-3 text-center">
                     <FeatureValue value={feature.basic} />
                   </td>
-                  <td className="px-6 py-3 text-center">
+                  <td className="px-5 py-3 text-center">
                     <FeatureValue value={feature.pro} />
                   </td>
-                  <td className="px-6 py-3 text-center">
+                  <td className="px-5 py-3 text-center">
                     <FeatureValue value={feature.premium} />
                   </td>
                 </tr>
@@ -190,11 +223,13 @@ export function TariffsPage() {
 
 function FeatureValue({ value }: { value: boolean | string }) {
   if (typeof value === 'string') {
-    return <span className="text-sm font-medium">{value}</span>;
+    return (
+      <span className="money text-[0.875rem] font-medium text-[var(--color-ink-2)]">{value}</span>
+    );
   }
   return value ? (
-    <Check className="h-5 w-5 text-[var(--color-success)] mx-auto" />
+    <Check className="h-4 w-4 text-[var(--color-stamp)] mx-auto" strokeWidth={2} />
   ) : (
-    <X className="h-5 w-5 text-[var(--color-muted-foreground)] opacity-30 mx-auto" />
+    <X className="h-4 w-4 text-[var(--color-ink-4)] opacity-40 mx-auto" strokeWidth={1.5} />
   );
 }

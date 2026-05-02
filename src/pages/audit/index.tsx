@@ -4,44 +4,47 @@ import { ScrollText } from 'lucide-react';
 import { auditApi, type AuditFilters } from '@/shared/api/audit';
 import { PageHeader } from '@/shared/ui/page-header';
 import { DataTable, type Column } from '@/shared/ui/data-table';
+import { Badge } from '@/shared/ui/badge';
 import { CustomSelect, type SelectOption } from '@/shared/ui/custom-select';
 import { CustomDatePicker } from '@/shared/ui/custom-datepicker';
 import { Button } from '@/shared/ui/button';
 import { Label } from '@/shared/ui/label';
-import { formatDateTime, cn } from '@/shared/lib/utils';
+import { formatDateTime } from '@/shared/lib/utils';
 import type { AuditLog, PaginatedResponse, AuditEntityType } from '@/shared/types';
 
 const ACTION_LABELS: Record<string, string> = {
-  LOGIN: 'Вход',
-  LOGOUT: 'Выход',
-  CREATE: 'Создание',
-  UPDATE: 'Обновление',
-  DELETE: 'Удаление',
-  SUSPEND: 'Приостановка',
-  ACTIVATE: 'Активация',
-  INVITE: 'Приглашение',
+  LOGIN:               'Вход',
+  LOGOUT:              'Выход',
+  CREATE:              'Создание',
+  UPDATE:              'Обновление',
+  DELETE:              'Удаление',
+  SUSPEND:             'Приостановка',
+  ACTIVATE:            'Активация',
+  INVITE:              'Приглашение',
   SUBSCRIPTION_CHANGE: 'Смена тарифа',
 };
 
-const ACTION_COLORS: Record<string, string> = {
-  LOGIN: 'bg-blue-500/10 text-blue-600',
-  LOGOUT: 'bg-slate-500/10 text-slate-600',
-  CREATE: 'bg-green-500/10 text-green-600',
-  UPDATE: 'bg-indigo-500/10 text-indigo-600',
-  DELETE: 'bg-red-500/10 text-red-600',
-  SUSPEND: 'bg-red-500/10 text-red-600',
-  ACTIVATE: 'bg-green-500/10 text-green-600',
-  INVITE: 'bg-purple-500/10 text-purple-600',
-  SUBSCRIPTION_CHANGE: 'bg-amber-500/10 text-amber-600',
+type BadgeVariant = 'default' | 'destructive' | 'success' | 'warning' | 'info' | 'solid' | 'secondary' | 'outline';
+
+const ACTION_BADGE: Record<string, BadgeVariant> = {
+  LOGIN:               'info',
+  LOGOUT:              'default',
+  CREATE:              'success',
+  UPDATE:              'secondary',
+  DELETE:              'destructive',
+  SUSPEND:             'destructive',
+  ACTIVATE:            'success',
+  INVITE:              'info',
+  SUBSCRIPTION_CHANGE: 'warning',
 };
 
 const ENTITY_LABELS: Record<string, string> = {
-  USER: 'Пользователь',
+  USER:         'Пользователь',
   ORGANIZATION: 'Организация',
-  BRANCH: 'Филиал',
-  CLIENT: 'Клиент',
-  DEAL: 'Сделка',
-  PAYMENT: 'Платёж',
+  BRANCH:       'Филиал',
+  CLIENT:       'Клиент',
+  DEAL:         'Сделка',
+  PAYMENT:      'Платёж',
   SUBSCRIPTION: 'Подписка',
 };
 
@@ -82,7 +85,9 @@ export function AuditPage() {
       key: 'createdAt',
       header: 'Дата',
       render: (log) => (
-        <span className="text-xs whitespace-nowrap">{formatDateTime(log.createdAt)}</span>
+        <span className="font-mono text-[0.8125rem] tabular text-[var(--color-ink-3)] whitespace-nowrap">
+          {formatDateTime(log.createdAt)}
+        </span>
       ),
     },
     {
@@ -90,11 +95,11 @@ export function AuditPage() {
       header: 'Пользователь',
       render: (log) => (
         <div>
-          <p className="text-sm font-medium">
+          <p className="text-[0.875rem] font-medium text-[var(--color-ink)]">
             {log.user ? `${log.user.firstName} ${log.user.lastName}` : 'Система'}
           </p>
           {log.user && (
-            <p className="text-xs text-[var(--color-muted-foreground)]">{log.user.email}</p>
+            <p className="font-mono text-[0.75rem] text-[var(--color-ink-4)]">{log.user.email}</p>
           )}
         </div>
       ),
@@ -103,29 +108,26 @@ export function AuditPage() {
       key: 'action',
       header: 'Действие',
       render: (log) => (
-        <span
-          className={cn(
-            'inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium',
-            ACTION_COLORS[log.action] || 'bg-[var(--color-muted)] text-[var(--color-muted-foreground)]'
-          )}
-        >
+        <Badge variant={ACTION_BADGE[log.action] || 'default'}>
           {ACTION_LABELS[log.action] || log.action}
-        </span>
+        </Badge>
       ),
     },
     {
       key: 'entityType',
       header: 'Сущность',
       render: (log) => (
-        <span className="text-sm">{ENTITY_LABELS[log.entityType] || log.entityType}</span>
+        <span className="font-mono text-[0.8125rem] text-[var(--color-ink-2)]">
+          {ENTITY_LABELS[log.entityType] || log.entityType}
+        </span>
       ),
     },
     {
       key: 'organization',
       header: 'Организация',
       render: (log) => (
-        <span className="text-sm">
-          {log.organization?.name || '---'}
+        <span className="text-[0.875rem] text-[var(--color-ink-2)]">
+          {log.organization?.name || <span className="text-[var(--color-ink-4)]">—</span>}
         </span>
       ),
     },
@@ -133,22 +135,25 @@ export function AuditPage() {
       key: 'ipAddress',
       header: 'IP',
       render: (log) => (
-        <span className="text-xs text-[var(--color-muted-foreground)] font-mono">
-          {log.ipAddress || '---'}
+        <span className="font-mono text-[0.75rem] text-[var(--color-ink-4)]">
+          {log.ipAddress || '—'}
         </span>
       ),
     },
   ];
 
+  const hasFilters = !!(entityType || dateFrom || dateTo);
+
   return (
     <div className="space-y-6 animate-in">
       <PageHeader
+        eyebrow="Безопасность"
         title="Журнал действий"
         description="Глобальный аудит действий на платформе"
         action={
-          <div className="flex items-center gap-2 text-sm text-[var(--color-muted-foreground)]">
-            <ScrollText className="h-4 w-4" />
-            Только для чтения
+          <div className="flex items-center gap-2 font-mono text-[0.75rem] uppercase tracking-[0.06em] text-[var(--color-ink-4)]">
+            <ScrollText className="h-3.5 w-3.5" strokeWidth={1.5} />
+            Только чтение
           </div>
         }
       />
@@ -165,30 +170,29 @@ export function AuditPage() {
         />
 
         <div className="flex items-center gap-2">
-          <Label className="text-[var(--color-muted-foreground)]">С:</Label>
+          <Label className="font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--color-ink-3)]">
+            С:
+          </Label>
           <CustomDatePicker
             value={dateFrom}
-            onChange={(val) => {
-              setDateFrom(val);
-              setPage(1);
-            }}
+            onChange={(val) => { setDateFrom(val); setPage(1); }}
           />
         </div>
 
         <div className="flex items-center gap-2">
-          <Label className="text-[var(--color-muted-foreground)]">По:</Label>
+          <Label className="font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--color-ink-3)]">
+            По:
+          </Label>
           <CustomDatePicker
             value={dateTo}
-            onChange={(val) => {
-              setDateTo(val);
-              setPage(1);
-            }}
+            onChange={(val) => { setDateTo(val); setPage(1); }}
           />
         </div>
 
-        {(entityType || dateFrom || dateTo) && (
+        {hasFilters && (
           <Button
-            variant="link"
+            variant="ghost"
+            size="sm"
             onClick={() => {
               setEntityType('');
               setDateFrom('');
@@ -196,7 +200,7 @@ export function AuditPage() {
               setPage(1);
             }}
           >
-            Сбросить фильтры
+            Сбросить
           </Button>
         )}
       </div>
@@ -208,11 +212,8 @@ export function AuditPage() {
         page={page}
         limit={25}
         onPageChange={setPage}
-        onSearch={(v) => {
-          setSearch(v);
-          setPage(1);
-        }}
-        searchPlaceholder="Поиск по пользователю..."
+        onSearch={(v) => { setSearch(v); setPage(1); }}
+        searchPlaceholder="Поиск по пользователю…"
         isLoading={isLoading}
         emptyMessage="Нет записей в журнале"
       />

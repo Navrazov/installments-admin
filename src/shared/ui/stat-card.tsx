@@ -4,42 +4,72 @@ import { cn } from '@/shared/lib/utils';
 interface StatCardProps {
   title: string;
   value: string | number;
-  icon: LucideIcon;
+  icon?: LucideIcon;
   description?: string;
   trend?: { value: number; positive: boolean };
+  variant?: 'default' | 'success' | 'warning' | 'danger' | 'info';
   className?: string;
 }
 
-export function StatCard({ title, value, icon: Icon, description, trend, className }: StatCardProps) {
+const variantRule: Record<NonNullable<StatCardProps['variant']>, string> = {
+  default: 'before:bg-[var(--color-ink-3)]',
+  success: 'before:bg-[var(--color-stamp)]',
+  warning: 'before:bg-[var(--color-ochre)]',
+  danger:  'before:bg-[var(--color-marker)]',
+  info:    'before:bg-[var(--color-azure)]',
+};
+
+export function StatCard({
+  title,
+  value,
+  icon: Icon,
+  description,
+  trend,
+  variant = 'default',
+  className,
+}: StatCardProps) {
   return (
     <div
       className={cn(
-        'rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-sm hover:shadow-md transition-all duration-200',
+        'relative bg-[var(--color-sheet)] border border-[var(--color-rule)] rounded-[var(--radius)] px-5 py-4',
+        'before:content-[""] before:absolute before:left-0 before:top-3 before:bottom-3 before:w-[2px] before:rounded-[1px]',
+        variantRule[variant],
         className
       )}
     >
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-[var(--color-muted-foreground)]">{title}</p>
-        <div className="rounded-lg bg-[var(--color-primary)]/10 p-2">
-          <Icon className="h-5 w-5 text-[var(--color-primary)]" />
-        </div>
+      <div className="flex items-start justify-between gap-3">
+        <p className="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.10em] text-[var(--color-ink-3)]">
+          {title}
+        </p>
+        {Icon && (
+          <Icon className="h-4 w-4 text-[var(--color-ink-4)] shrink-0" strokeWidth={1.5} />
+        )}
       </div>
-      <div className="mt-3">
-        <p className="text-3xl font-bold text-[var(--color-foreground)]">{value}</p>
+
+      <div className="mt-3 flex items-baseline gap-2">
+        <span
+          className="font-medium tabular tracking-[-0.02em] text-[2rem] leading-none text-[var(--color-ink)]"
+          style={{ fontFamily: 'var(--font-display)', fontOpticalSizing: 'auto' } as React.CSSProperties}
+        >
+          {value}
+        </span>
         {trend && (
-          <p
+          <span
             className={cn(
-              'text-xs mt-1 font-medium',
-              trend.positive ? 'text-[var(--color-success)]' : 'text-[var(--color-destructive)]'
+              'font-mono text-[0.75rem] tabular',
+              trend.positive ? 'text-[var(--color-stamp)]' : 'text-[var(--color-marker)]'
             )}
           >
-            {trend.positive ? '+' : ''}{trend.value}% за месяц
-          </p>
-        )}
-        {description && (
-          <p className="text-xs text-[var(--color-muted-foreground)] mt-1">{description}</p>
+            {trend.positive ? '↑' : '↓'} {Math.abs(trend.value)}%
+          </span>
         )}
       </div>
+
+      {description && (
+        <p className="mt-2 text-[0.8125rem] text-[var(--color-ink-3)] leading-snug">
+          {description}
+        </p>
+      )}
     </div>
   );
 }

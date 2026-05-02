@@ -8,10 +8,14 @@ export function MainLayout() {
 
   if (isLoading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-[var(--color-background)]">
+      <div className="flex h-screen items-center justify-center bg-[var(--color-paper)]">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-indigo-500 border-t-transparent" />
-          <p className="text-sm text-[var(--color-muted-foreground)]">Загрузка...</p>
+          <div
+            className="h-8 w-8 rounded-full border-2 border-[var(--color-rule)] border-t-[var(--color-ink)] animate-spin"
+          />
+          <p className="font-mono text-[0.75rem] uppercase tracking-[0.08em] text-[var(--color-ink-3)]">
+            Загрузка…
+          </p>
         </div>
       </div>
     );
@@ -22,9 +26,9 @@ export function MainLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--color-background)]">
+    <div className="min-h-screen bg-[var(--color-paper)]">
       <Sidebar />
-      <div className="pl-[260px] transition-all duration-300">
+      <div className="pl-[248px] transition-all duration-300">
         <Topbar />
         <main className="p-6">
           <Outlet />

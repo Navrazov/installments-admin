@@ -27,27 +27,30 @@ export function Topbar() {
     navigate('/login');
   };
 
-  const roleName = (user?.role === 'SUPER_ADMIN' || user?.role === 'super_admin') ? 'Супер-админ' : 'Админ-партнёр';
+  const roleName =
+    user?.role === 'SUPER_ADMIN' || user?.role === 'super_admin'
+      ? 'Супер-админ'
+      : 'Админ-партнёр';
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-card)]/80 backdrop-blur-lg px-6">
+    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[var(--color-rule)] bg-[var(--color-sheet)]/90 backdrop-blur-sm px-5">
       <div className="flex items-center gap-3">
-        <span className="inline-flex items-center rounded-full bg-indigo-600/10 px-3 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-          Админ-панель
+        <span className="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.1em] text-[var(--color-ink-3)]">
+          Панель управления
         </span>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         {/* Theme toggle */}
         <button
           onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-          className="rounded-lg p-2 hover:bg-[var(--color-muted)] transition-colors"
+          className="rounded-[var(--radius-sm)] p-2 text-[var(--color-ink-3)] hover:bg-[var(--color-paper-2)] hover:text-[var(--color-ink-2)] transition-colors"
           title="Переключить тему"
         >
           {resolvedTheme === 'dark' ? (
-            <Sun className="h-5 w-5 text-[var(--color-muted-foreground)]" />
+            <Sun className="h-4 w-4" />
           ) : (
-            <Moon className="h-5 w-5 text-[var(--color-muted-foreground)]" />
+            <Moon className="h-4 w-4" />
           )}
         </button>
 
@@ -55,37 +58,39 @@ export function Topbar() {
         <div className="relative" ref={menuRef}>
           <button
             onClick={() => setMenuOpen(!menuOpen)}
-            className="flex items-center gap-3 rounded-lg px-3 py-1.5 hover:bg-[var(--color-muted)] transition-colors"
+            className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-1.5 hover:bg-[var(--color-paper-2)] transition-colors"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-white text-xs font-bold">
+            <div className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-xs)] bg-[var(--color-paper-2)] border border-[var(--color-rule)] text-[var(--color-ink-2)] text-[0.6875rem] font-mono font-medium">
               {user ? getInitials(`${user.firstName} ${user.lastName}`) : '??'}
             </div>
             <div className="hidden sm:block text-left">
-              <p className="text-sm font-medium text-[var(--color-foreground)]">
+              <p className="text-[0.8125rem] font-medium text-[var(--color-ink)] leading-tight">
                 {user ? `${user.firstName} ${user.lastName}` : ''}
               </p>
-              <p className="text-[11px] text-[var(--color-muted-foreground)]">{roleName}</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-[0.06em] text-[var(--color-ink-4)]">
+                {roleName}
+              </p>
             </div>
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 mt-2 w-56 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-lg py-1">
+            <div className="absolute right-0 mt-1.5 w-52 rounded-[var(--radius-lg)] border border-[var(--color-rule)] bg-[var(--color-sheet)] shadow-[var(--shadow-lg)] py-1 z-50">
               <button
                 onClick={() => {
                   setMenuOpen(false);
                   navigate('/settings');
                 }}
-                className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
+                className="flex w-full items-center gap-2.5 px-3.5 py-2 text-[0.8125rem] text-[var(--color-ink-2)] hover:bg-[var(--color-paper-2)] hover:text-[var(--color-ink)] transition-colors"
               >
-                <UserIcon className="h-4 w-4" />
+                <UserIcon className="h-3.5 w-3.5" />
                 Настройки профиля
               </button>
-              <hr className="my-1 border-[var(--color-border)]" />
+              <div className="my-1 h-px bg-[var(--color-rule)]" />
               <button
                 onClick={handleLogout}
-                className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-red-500 hover:bg-red-500/10 transition-colors"
+                className="flex w-full items-center gap-2.5 px-3.5 py-2 text-[0.8125rem] text-[var(--color-marker)] hover:bg-[var(--color-marker-soft)] transition-colors"
               >
-                <LogOut className="h-4 w-4" />
+                <LogOut className="h-3.5 w-3.5" />
                 Выйти
               </button>
             </div>

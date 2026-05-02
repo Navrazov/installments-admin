@@ -33,27 +33,35 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        'fixed left-0 top-0 z-40 flex h-screen flex-col border-r border-[var(--color-border)] bg-[var(--color-card)] transition-all duration-300',
-        collapsed ? 'w-[70px]' : 'w-[260px]'
+        'fixed left-0 top-0 z-40 flex h-screen flex-col border-r border-[var(--color-rule)] bg-[var(--color-sheet)] transition-all duration-300',
+        collapsed ? 'w-[64px]' : 'w-[248px]'
       )}
     >
       {/* Logo */}
-      <div className="flex h-16 items-center gap-3 border-b border-[var(--color-border)] px-4">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white">
-          <Shield className="h-5 w-5" />
+      <div className={cn(
+        'flex h-14 items-center gap-3 border-b border-[var(--color-rule)] px-4',
+        collapsed && 'justify-center px-3'
+      )}>
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-ink)] text-[var(--color-paper)]">
+          <Shield className="h-4 w-4" />
         </div>
         {!collapsed && (
           <div className="overflow-hidden">
-            <h1 className="text-sm font-bold text-[var(--color-foreground)] truncate">
-              Админ-панель
+            <h1
+              className="font-display text-[1.125rem] font-medium leading-tight tracking-[-0.015em] text-[var(--color-ink)] truncate"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              Админ
             </h1>
-            <p className="text-[10px] text-[var(--color-muted-foreground)]">Управление платформой</p>
+            <p className="font-mono text-[0.625rem] uppercase tracking-[0.1em] text-[var(--color-ink-4)]">
+              Платформа
+            </p>
           </div>
         )}
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+      <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
         {navItems
           .filter((item) => !item.superAdminOnly || isSuperAdmin)
           .map((item) => (
@@ -63,28 +71,33 @@ export function Sidebar() {
               end={item.to === '/'}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all',
+                  'flex items-center gap-3 rounded-[var(--radius-sm)] px-3 py-2 text-[0.8125rem] font-medium transition-colors duration-100',
                   collapsed && 'justify-center px-2',
                   isActive
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/25'
-                    : 'text-[var(--color-muted-foreground)] hover:bg-[var(--color-muted)] hover:text-[var(--color-foreground)]'
+                    ? 'nav-active-indicator text-[var(--color-ink)]'
+                    : 'text-[var(--color-ink-3)] hover:bg-[var(--color-paper-2)]/60 hover:text-[var(--color-ink-2)]'
                 )
               }
             >
-              <item.icon className="h-5 w-5 shrink-0" />
+              <item.icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
               {!collapsed && <span className="truncate">{item.label}</span>}
             </NavLink>
           ))}
       </nav>
 
       {/* Collapse toggle */}
-      <div className="border-t border-[var(--color-border)] p-3">
+      <div className="border-t border-[var(--color-rule)] p-2">
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className="flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm text-[var(--color-muted-foreground)] hover:bg-[var(--color-muted)] hover:text-[var(--color-foreground)] transition-colors"
+          className={cn(
+            'flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-3 py-2 text-[0.8125rem] text-[var(--color-ink-3)] hover:bg-[var(--color-paper-2)]/60 hover:text-[var(--color-ink-2)] transition-colors',
+            collapsed && 'justify-center px-2'
+          )}
         >
-          {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-          {!collapsed && <span>Свернуть</span>}
+          {collapsed
+            ? <ChevronRight className="h-4 w-4" />
+            : <><ChevronLeft className="h-4 w-4" /><span>Свернуть</span></>
+          }
         </button>
       </div>
     </aside>

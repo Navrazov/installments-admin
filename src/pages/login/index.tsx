@@ -33,25 +33,32 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-900 px-4">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center bg-[var(--color-paper)] px-4">
+      <div className="w-full max-w-sm animate-in">
         {/* Logo */}
         <div className="flex flex-col items-center mb-8">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-600 shadow-lg shadow-indigo-500/30 mb-4">
-            <Shield className="h-8 w-8 text-white" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-ink)] text-[var(--color-paper)] mb-5">
+            <Shield className="h-6 w-6" />
           </div>
-          <h1 className="text-2xl font-bold text-white">Панель управления</h1>
-          <p className="text-sm text-indigo-200/60 mt-1">Вход для администраторов платформы</p>
+          <h1
+            className="text-[1.75rem] font-medium tracking-[-0.015em] text-[var(--color-ink)] mb-1"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            Панель управления
+          </h1>
+          <p className="font-mono text-[0.75rem] uppercase tracking-[0.08em] text-[var(--color-ink-4)]">
+            Только для администраторов
+          </p>
         </div>
 
         {/* Form */}
         <form
           onSubmit={handleSubmit}
-          className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-8 shadow-2xl"
+          className="rounded-[var(--radius-lg)] border border-[var(--color-rule)] bg-[var(--color-sheet)] p-6 shadow-[var(--shadow-md)]"
         >
-          <div className="space-y-5">
+          <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-indigo-100 mb-2">
+              <label className="block font-mono text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-[var(--color-ink-3)] mb-1.5">
                 Email
               </label>
               <input
@@ -59,13 +66,13 @@ export function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@example.com"
-                className="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                className="w-full h-9 rounded-[var(--radius-sm)] border border-[var(--color-rule)] bg-[var(--color-sheet)] px-3 text-[0.875rem] text-[var(--color-ink)] placeholder:text-[var(--color-ink-4)] hover:border-[var(--color-rule-strong)] focus:outline-none focus:border-[var(--color-ink)] transition-colors"
                 autoComplete="email"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-indigo-100 mb-2">
+              <label className="block font-mono text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-[var(--color-ink-3)] mb-1.5">
                 Пароль
               </label>
               <div className="relative">
@@ -74,15 +81,18 @@ export function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Введите пароль"
-                  className="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 pr-12 text-sm text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                  className="w-full h-9 rounded-[var(--radius-sm)] border border-[var(--color-rule)] bg-[var(--color-sheet)] px-3 pr-10 text-[0.875rem] text-[var(--color-ink)] placeholder:text-[var(--color-ink-4)] hover:border-[var(--color-rule-strong)] focus:outline-none focus:border-[var(--color-ink)] transition-colors"
                   autoComplete="current-password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/70 transition-colors"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-ink-4)] hover:text-[var(--color-ink-2)] transition-colors"
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showPassword
+                    ? <EyeOff className="h-4 w-4" />
+                    : <Eye className="h-4 w-4" />
+                  }
                 </button>
               </div>
             </div>
@@ -91,12 +101,12 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={isLoading}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-transparent disabled:opacity-50 transition-all"
+            className="mt-5 flex w-full items-center justify-center gap-2 h-9 rounded-[var(--radius-sm)] bg-[var(--color-ink)] px-4 text-[0.875rem] font-medium text-[var(--color-paper)] hover:bg-[var(--color-primary-hover)] focus:outline-none disabled:opacity-40 transition-colors"
           >
             {isLoading ? (
               <>
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                Вход...
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--color-paper)]/30 border-t-[var(--color-paper)]" />
+                Вход…
               </>
             ) : (
               <>
@@ -107,7 +117,7 @@ export function LoginPage() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-xs text-indigo-200/30">
+        <p className="mt-5 text-center font-mono text-[0.625rem] uppercase tracking-[0.08em] text-[var(--color-ink-4)]">
           Доступ только для администраторов платформы
         </p>
       </div>

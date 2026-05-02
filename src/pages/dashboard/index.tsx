@@ -29,10 +29,11 @@ import { SkeletonStats } from '@/shared/ui/skeleton';
 import { formatCurrency, formatDateTime, formatNumber } from '@/shared/lib/utils';
 import type { GlobalDashboardStats } from '@/shared/types';
 
+// Ledger palette — no indigo/purple
 const TIER_COLORS: Record<string, string> = {
-  BASIC: '#94a3b8',
-  PRO: '#6366f1',
-  PREMIUM: '#f59e0b',
+  BASIC: '#807868',   // ink-3
+  PRO:   '#2C5C7C',   // azure
+  PREMIUM: '#B8852B', // ochre
 };
 
 const TIER_LABELS: Record<string, string> = {
@@ -53,7 +54,7 @@ const ACTION_LABELS: Record<string, string> = {
   SUBSCRIPTION_CHANGE: 'Смена тарифа',
 };
 
-// Mock data for when API is not available
+// Mock data
 const mockStats: GlobalDashboardStats = {
   totalOrganizations: 24,
   activeOrganizations: 20,
@@ -84,6 +85,15 @@ const mockStats: GlobalDashboardStats = {
   ],
 };
 
+const tooltipStyle = {
+  backgroundColor: 'var(--color-sheet)',
+  border: '1px solid var(--color-rule)',
+  borderRadius: 'var(--radius)',
+  fontSize: '12px',
+  fontFamily: 'var(--font-mono)',
+  color: 'var(--color-ink)',
+};
+
 export function DashboardPage() {
   const { data: stats, isLoading } = useQuery<GlobalDashboardStats>({
     queryKey: ['global-dashboard'],
@@ -105,14 +115,15 @@ export function DashboardPage() {
   const pieData = data.orgsByTier.map((item) => ({
     name: TIER_LABELS[item.tier] || item.tier,
     value: item.count,
-    color: TIER_COLORS[item.tier] || '#6366f1',
+    color: TIER_COLORS[item.tier] || '#807868',
   }));
 
   return (
     <div className="space-y-6 animate-in">
       <PageHeader
+        eyebrow="Обзор"
         title="Дашборд"
-        description="Обзор состояния платформы"
+        description="Состояние платформы в реальном времени"
       />
 
       {/* Stat cards */}
@@ -124,51 +135,77 @@ export function DashboardPage() {
           description={`Активных: ${data.activeOrganizations}`}
         />
         <StatCard
-          title="Всего пользователей"
+          title="Пользователей"
           value={formatNumber(data.totalUsers)}
           icon={Users}
+          variant="info"
         />
         <StatCard
           title="Общий доход"
           value={formatCurrency(data.totalRevenue)}
           icon={Banknote}
           trend={{ value: 12, positive: true }}
+          variant="success"
         />
         <StatCard
           title="Всего сделок"
           value={formatNumber(data.totalDeals)}
           icon={Handshake}
           trend={{ value: 8, positive: true }}
+          variant="warning"
         />
       </div>
 
-      {/* Status cards */}
+      {/* Status summary */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="flex items-center gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 hover:shadow-md transition-all duration-200">
-          <div className="rounded-full bg-green-500/10 p-3">
-            <CheckCircle2 className="h-6 w-6 text-green-500" />
+        <div className="flex items-center gap-4 rounded-[var(--radius)] border border-[var(--color-rule)] bg-[var(--color-sheet)] p-5">
+          <div className="rounded-[var(--radius-sm)] bg-[var(--color-stamp-soft)] p-2.5">
+            <CheckCircle2 className="h-5 w-5 text-[var(--color-stamp)]" strokeWidth={1.5} />
           </div>
           <div>
-            <p className="text-2xl font-bold">{data.activeOrganizations}</p>
-            <p className="text-sm text-[var(--color-muted-foreground)]">Активных организаций</p>
+            <p
+              className="text-[1.5rem] font-medium leading-none text-[var(--color-ink)] mb-1"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {data.activeOrganizations}
+            </p>
+            <p className="font-mono text-[0.75rem] uppercase tracking-[0.06em] text-[var(--color-ink-3)]">
+              Активных организаций
+            </p>
           </div>
         </div>
-        <div className="flex items-center gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 hover:shadow-md transition-all duration-200">
-          <div className="rounded-full bg-red-500/10 p-3">
-            <PauseCircle className="h-6 w-6 text-red-500" />
+
+        <div className="flex items-center gap-4 rounded-[var(--radius)] border border-[var(--color-rule)] bg-[var(--color-sheet)] p-5">
+          <div className="rounded-[var(--radius-sm)] bg-[var(--color-marker-soft)] p-2.5">
+            <PauseCircle className="h-5 w-5 text-[var(--color-marker)]" strokeWidth={1.5} />
           </div>
           <div>
-            <p className="text-2xl font-bold">{data.suspendedOrganizations}</p>
-            <p className="text-sm text-[var(--color-muted-foreground)]">Приостановленных</p>
+            <p
+              className="text-[1.5rem] font-medium leading-none text-[var(--color-ink)] mb-1"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {data.suspendedOrganizations}
+            </p>
+            <p className="font-mono text-[0.75rem] uppercase tracking-[0.06em] text-[var(--color-ink-3)]">
+              Приостановленных
+            </p>
           </div>
         </div>
-        <div className="flex items-center gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 hover:shadow-md transition-all duration-200">
-          <div className="rounded-full bg-[var(--color-primary)]/10 p-3">
-            <TrendingUp className="h-6 w-6 text-[var(--color-primary)]" />
+
+        <div className="flex items-center gap-4 rounded-[var(--radius)] border border-[var(--color-rule)] bg-[var(--color-sheet)] p-5">
+          <div className="rounded-[var(--radius-sm)] bg-[var(--color-azure-soft)] p-2.5">
+            <TrendingUp className="h-5 w-5 text-[var(--color-azure)]" strokeWidth={1.5} />
           </div>
           <div>
-            <p className="text-2xl font-bold">{data.totalClients}</p>
-            <p className="text-sm text-[var(--color-muted-foreground)]">Клиентов на платформе</p>
+            <p
+              className="text-[1.5rem] font-medium leading-none text-[var(--color-ink)] mb-1"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {data.totalClients}
+            </p>
+            <p className="font-mono text-[0.75rem] uppercase tracking-[0.06em] text-[var(--color-ink-3)]">
+              Клиентов на платформе
+            </p>
           </div>
         </div>
       </div>
@@ -176,39 +213,46 @@ export function DashboardPage() {
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Growth chart */}
-        <div className="lg:col-span-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6">
-          <h3 className="text-lg font-semibold mb-4">Рост платформы</h3>
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={data.monthlyGrowth}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
-              <XAxis dataKey="month" stroke="var(--color-muted-foreground)" fontSize={12} />
-              <YAxis stroke="var(--color-muted-foreground)" fontSize={12} />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: 'var(--color-card)',
-                  border: '1px solid var(--color-border)',
-                  borderRadius: '8px',
-                  fontSize: '12px',
-                }}
+        <div className="lg:col-span-2 rounded-[var(--radius)] border border-[var(--color-rule)] bg-[var(--color-sheet)] p-5">
+          <div className="section-mark mb-5">Рост платформы</div>
+          <ResponsiveContainer width="100%" height={280}>
+            <BarChart data={data.monthlyGrowth} barGap={4}>
+              <CartesianGrid strokeDasharray="2 4" stroke="var(--color-rule)" vertical={false} />
+              <XAxis
+                dataKey="month"
+                stroke="var(--color-ink-4)"
+                fontSize={11}
+                fontFamily="var(--font-mono)"
+                tickLine={false}
+                axisLine={false}
               />
-              <Bar dataKey="orgs" name="Организации" fill="#6366f1" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="users" name="Пользователи" fill="#8b5cf6" radius={[4, 4, 0, 0]} />
+              <YAxis
+                stroke="var(--color-ink-4)"
+                fontSize={11}
+                fontFamily="var(--font-mono)"
+                tickLine={false}
+                axisLine={false}
+                width={28}
+              />
+              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'var(--color-highlight)', opacity: 0.3 }} />
+              <Bar dataKey="orgs" name="Организации" fill="var(--color-stamp)" radius={[2, 2, 0, 0]} />
+              <Bar dataKey="users" name="Пользователи" fill="var(--color-azure)" radius={[2, 2, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
 
         {/* Tier distribution */}
-        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6">
-          <h3 className="text-lg font-semibold mb-4">Распределение по тарифам</h3>
-          <ResponsiveContainer width="100%" height={300}>
+        <div className="rounded-[var(--radius)] border border-[var(--color-rule)] bg-[var(--color-sheet)] p-5">
+          <div className="section-mark mb-5">По тарифам</div>
+          <ResponsiveContainer width="100%" height={280}>
             <PieChart>
               <Pie
                 data={pieData}
                 cx="50%"
-                cy="50%"
-                innerRadius={60}
-                outerRadius={100}
-                paddingAngle={4}
+                cy="45%"
+                innerRadius={55}
+                outerRadius={90}
+                paddingAngle={3}
                 dataKey="value"
               >
                 {pieData.map((entry, index) => (
@@ -217,17 +261,12 @@ export function DashboardPage() {
               </Pie>
               <Legend
                 formatter={(value) => (
-                  <span style={{ color: 'var(--color-foreground)', fontSize: '12px' }}>{value}</span>
+                  <span style={{ color: 'var(--color-ink-2)', fontSize: '11px', fontFamily: 'var(--font-mono)' }}>
+                    {value}
+                  </span>
                 )}
               />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: 'var(--color-card)',
-                  border: '1px solid var(--color-border)',
-                  borderRadius: '8px',
-                  fontSize: '12px',
-                }}
-              />
+              <Tooltip contentStyle={tooltipStyle} />
             </PieChart>
           </ResponsiveContainer>
         </div>
@@ -236,26 +275,26 @@ export function DashboardPage() {
       {/* Bottom section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Top organizations */}
-        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6">
-          <h3 className="text-lg font-semibold mb-4">Топ организаций</h3>
-          <div className="space-y-3">
+        <div className="rounded-[var(--radius)] border border-[var(--color-rule)] bg-[var(--color-sheet)] p-5">
+          <div className="section-mark mb-4">Топ организаций</div>
+          <div className="space-y-1">
             {data.topOrganizations.map((org, idx) => (
               <div
                 key={org.id}
-                className="flex items-center justify-between rounded-lg p-3 hover:bg-[var(--color-muted)] transition-colors"
+                className="flex items-center justify-between rounded-[var(--radius-sm)] px-3 py-2.5 hover:bg-[var(--color-highlight)]/40 transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--color-primary)]/10 text-xs font-bold text-[var(--color-primary)]">
+                  <span className="font-mono text-[0.6875rem] text-[var(--color-ink-4)] w-4 text-right">
                     {idx + 1}
                   </span>
                   <div>
-                    <p className="text-sm font-medium">{org.name}</p>
-                    <p className="text-xs text-[var(--color-muted-foreground)]">
+                    <p className="text-[0.875rem] font-medium text-[var(--color-ink)]">{org.name}</p>
+                    <p className="font-mono text-[0.75rem] text-[var(--color-ink-3)]">
                       {org.deals} сделок
                     </p>
                   </div>
                 </div>
-                <span className="text-sm font-semibold text-[var(--color-primary)]">
+                <span className="money text-[0.875rem] text-[var(--color-ink)]">
                   {formatCurrency(org.revenue)}
                 </span>
               </div>
@@ -264,31 +303,33 @@ export function DashboardPage() {
         </div>
 
         {/* Recent activity */}
-        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6">
-          <h3 className="text-lg font-semibold mb-4">Последние действия</h3>
+        <div className="rounded-[var(--radius)] border border-[var(--color-rule)] bg-[var(--color-sheet)] p-5">
+          <div className="section-mark mb-4">Последние действия</div>
           {data.recentActivity.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-[var(--color-muted-foreground)]">
-              <AlertCircle className="h-8 w-8 mb-2 opacity-50" />
-              <p className="text-sm">Нет недавних действий</p>
+            <div className="flex flex-col items-center justify-center py-12 text-[var(--color-ink-4)]">
+              <AlertCircle className="h-7 w-7 mb-2 opacity-50" strokeWidth={1.5} />
+              <p className="font-mono text-[0.75rem] uppercase tracking-[0.06em]">
+                Нет недавних действий
+              </p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-1">
               {data.recentActivity.slice(0, 8).map((log) => (
                 <div
                   key={log.id}
-                  className="flex items-start gap-3 rounded-lg p-3 hover:bg-[var(--color-muted)] transition-colors"
+                  className="flex items-start gap-3 rounded-[var(--radius-sm)] px-3 py-2.5 hover:bg-[var(--color-highlight)]/40 transition-colors"
                 >
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">
+                    <p className="text-[0.875rem] font-medium text-[var(--color-ink)] truncate">
                       {log.user
                         ? `${log.user.firstName} ${log.user.lastName}`
                         : 'Система'}
                     </p>
-                    <p className="text-xs text-[var(--color-muted-foreground)]">
+                    <p className="font-mono text-[0.75rem] text-[var(--color-ink-3)]">
                       {ACTION_LABELS[log.action] || log.action} — {log.entityType}
                     </p>
                   </div>
-                  <span className="text-xs text-[var(--color-muted-foreground)] whitespace-nowrap">
+                  <span className="font-mono text-[0.75rem] text-[var(--color-ink-3)] whitespace-nowrap">
                     {formatDateTime(log.createdAt)}
                   </span>
                 </div>

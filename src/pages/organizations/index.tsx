@@ -5,22 +5,25 @@ import { Building2 } from 'lucide-react';
 import { organizationsApi, type OrganizationFilters } from '@/shared/api/organizations';
 import { PageHeader } from '@/shared/ui/page-header';
 import { DataTable, type Column } from '@/shared/ui/data-table';
+import { Badge } from '@/shared/ui/badge';
 import { CustomSelect, type SelectOption } from '@/shared/ui/custom-select';
 import { Button } from '@/shared/ui/button';
-import { formatDate, cn, formatNumber } from '@/shared/lib/utils';
+import { formatDate, formatNumber } from '@/shared/lib/utils';
 import type { Organization, PaginatedResponse, SubscriptionTier } from '@/shared/types';
 
-const TIER_BADGE: Record<string, { label: string; className: string }> = {
-  BASIC: { label: 'Basic', className: 'bg-slate-500/10 text-slate-600 dark:text-slate-400' },
-  PRO: { label: 'Pro', className: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400' },
-  PREMIUM: { label: 'Premium', className: 'bg-amber-500/10 text-amber-600 dark:text-amber-400' },
+type BadgeVariant = 'default' | 'destructive' | 'success' | 'warning' | 'info' | 'solid' | 'secondary' | 'outline';
+
+const TIER_BADGE: Record<string, { label: string; variant: BadgeVariant }> = {
+  BASIC:   { label: 'Basic',   variant: 'default' },
+  PRO:     { label: 'Pro',     variant: 'info' },
+  PREMIUM: { label: 'Premium', variant: 'warning' },
 };
 
-const STATUS_BADGE: Record<string, { label: string; className: string }> = {
-  ACTIVE: { label: 'Активна', className: 'bg-green-500/10 text-green-600 dark:text-green-400' },
-  TRIAL: { label: 'Пробный', className: 'bg-blue-500/10 text-blue-600 dark:text-blue-400' },
-  SUSPENDED: { label: 'Приостановлена', className: 'bg-red-500/10 text-red-600 dark:text-red-400' },
-  EXPIRED: { label: 'Истекла', className: 'bg-[var(--color-muted-foreground)]/10 text-[var(--color-muted-foreground)]' },
+const STATUS_BADGE: Record<string, { label: string; variant: BadgeVariant }> = {
+  ACTIVE:    { label: 'Активна',        variant: 'success' },
+  TRIAL:     { label: 'Пробный',        variant: 'info' },
+  SUSPENDED: { label: 'Приостановлена', variant: 'destructive' },
+  EXPIRED:   { label: 'Истекла',        variant: 'default' },
 };
 
 const TIER_OPTIONS: SelectOption[] = [
@@ -64,12 +67,12 @@ export function OrganizationsPage() {
       header: 'Название',
       render: (org) => (
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-primary)]/10">
-            <Building2 className="h-4 w-4 text-[var(--color-primary)]" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-paper-2)] border border-[var(--color-rule)] shrink-0">
+            <Building2 className="h-4 w-4 text-[var(--color-ink-3)]" strokeWidth={1.5} />
           </div>
           <div>
-            <p className="font-medium">{org.name}</p>
-            <p className="text-xs text-[var(--color-muted-foreground)]">{org.slug}</p>
+            <p className="text-[0.875rem] font-medium text-[var(--color-ink)]">{org.name}</p>
+            <p className="font-mono text-[0.75rem] text-[var(--color-ink-4)]">{org.slug}</p>
           </div>
         </div>
       ),
@@ -78,52 +81,59 @@ export function OrganizationsPage() {
       key: 'owner',
       header: 'Владелец',
       render: (org) =>
-        org.owner ? `${org.owner.firstName} ${org.owner.lastName}` : '—',
+        org.owner
+          ? <span className="text-[0.875rem] text-[var(--color-ink-2)]">{org.owner.firstName} {org.owner.lastName}</span>
+          : <span className="text-[var(--color-ink-4)]">—</span>,
     },
     {
       key: 'subscriptionTier',
       header: 'Тариф',
       render: (org) => {
         const badge = TIER_BADGE[org.subscriptionTier];
-        return (
-          <span className={cn('inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium', badge?.className)}>
-            {badge?.label || org.subscriptionTier}
-          </span>
-        );
+        return <Badge variant={badge?.variant || 'default'}>{badge?.label || org.subscriptionTier}</Badge>;
       },
     },
     {
       key: 'subscriptionStatus',
-      header: 'Статус подписки',
+      header: 'Статус',
       render: (org) => {
         const badge = STATUS_BADGE[org.subscriptionStatus];
-        return (
-          <span className={cn('inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium', badge?.className)}>
-            {badge?.label || org.subscriptionStatus}
-          </span>
-        );
+        return <Badge variant={badge?.variant || 'default'}>{badge?.label || org.subscriptionStatus}</Badge>;
       },
     },
     {
       key: 'clients',
       header: 'Клиентов',
-      render: (org) => formatNumber(org._count?.clients || 0),
+      render: (org) => (
+        <span className="money text-[0.875rem] text-[var(--color-ink-2)]">
+          {formatNumber(org._count?.clients || 0)}
+        </span>
+      ),
     },
     {
       key: 'deals',
       header: 'Сделок',
-      render: (org) => formatNumber(org._count?.deals || 0),
+      render: (org) => (
+        <span className="money text-[0.875rem] text-[var(--color-ink-2)]">
+          {formatNumber(org._count?.deals || 0)}
+        </span>
+      ),
     },
     {
       key: 'createdAt',
-      header: 'Дата создания',
-      render: (org) => formatDate(org.createdAt),
+      header: 'Создана',
+      render: (org) => (
+        <span className="font-mono text-[0.8125rem] tabular text-[var(--color-ink-3)]">
+          {formatDate(org.createdAt)}
+        </span>
+      ),
     },
   ];
 
   return (
     <div className="space-y-6 animate-in">
       <PageHeader
+        eyebrow="Платформа"
         title="Организации"
         description="Все организации на платформе"
       />
@@ -150,14 +160,15 @@ export function OrganizationsPage() {
 
         {(tierFilter || statusFilter) && (
           <Button
-            variant="link"
+            variant="ghost"
+            size="sm"
             onClick={() => {
               setTierFilter('');
               setStatusFilter('');
               setPage(1);
             }}
           >
-            Сбросить фильтры
+            Сбросить
           </Button>
         )}
       </div>
@@ -173,7 +184,7 @@ export function OrganizationsPage() {
           setSearch(v);
           setPage(1);
         }}
-        searchPlaceholder="Поиск по названию..."
+        searchPlaceholder="Поиск по названию…"
         onRowClick={(org) => navigate(`/organizations/${org.id}`)}
         isLoading={isLoading}
         emptyMessage="Нет организаций"

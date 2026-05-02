@@ -10,19 +10,25 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
-  default: 'bg-[var(--color-primary)] text-white shadow-sm hover:bg-[var(--color-primary-hover)] hover:shadow-md',
-  destructive: 'bg-red-600 text-white shadow-sm hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600',
-  outline: 'border border-[var(--color-border)] bg-transparent hover:bg-[var(--color-muted)] text-[var(--color-foreground)]',
-  secondary: 'bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-gray-200 dark:hover:bg-gray-700',
-  ghost: 'hover:bg-[var(--color-muted)] text-[var(--color-foreground)]',
-  link: 'text-[var(--color-primary)] underline-offset-4 hover:underline',
+  default:
+    'bg-[var(--color-ink)] text-[var(--color-paper)] hover:bg-[var(--color-primary-hover)]',
+  destructive:
+    'bg-[var(--color-marker)] text-[var(--color-paper)] hover:bg-[#a82c17]',
+  outline:
+    'border border-[var(--color-rule)] bg-transparent text-[var(--color-ink)] hover:bg-[var(--color-paper-2)] hover:border-[var(--color-rule-strong)]',
+  secondary:
+    'bg-[var(--color-paper-2)] text-[var(--color-ink)] hover:bg-[var(--color-rule)]',
+  ghost:
+    'bg-transparent text-[var(--color-ink-2)] hover:bg-[var(--color-paper-2)] hover:text-[var(--color-ink)]',
+  link:
+    'bg-transparent text-[var(--color-ink)] underline underline-offset-4 decoration-[var(--color-rule-strong)] hover:decoration-[var(--color-ink)] px-0',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  default: 'h-10 px-4 py-2',
-  sm: 'h-9 rounded-lg px-3 text-xs',
-  lg: 'h-11 rounded-lg px-8 text-base',
-  icon: 'h-10 w-10',
+  default: 'h-9 px-3.5 text-sm rounded-[var(--radius-sm)]',
+  sm:      'h-8 px-3 text-[0.8125rem] rounded-[var(--radius-xs)]',
+  lg:      'h-11 px-5 text-[0.9375rem] rounded-[var(--radius)]',
+  icon:    'h-9 w-9 rounded-[var(--radius-sm)]',
 };
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -30,7 +36,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     <button
       ref={ref}
       className={cn(
-        'inline-flex items-center justify-center whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--color-ring)] disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]',
+        'inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium select-none',
+        'transition-colors duration-100',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+        'focus-visible:ring-[var(--color-ink)] focus-visible:ring-offset-[var(--color-paper)]',
+        'disabled:pointer-events-none disabled:opacity-40 active:translate-y-px',
         variantClasses[variant],
         sizeClasses[size],
         className

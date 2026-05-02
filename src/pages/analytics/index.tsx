@@ -22,10 +22,11 @@ import { SkeletonStats } from '@/shared/ui/skeleton';
 import { formatCurrency, formatNumber } from '@/shared/lib/utils';
 import type { GlobalDashboardStats } from '@/shared/types';
 
+// Ledger palette
 const TIER_COLORS: Record<string, string> = {
-  BASIC: '#94a3b8',
-  PRO: '#6366f1',
-  PREMIUM: '#f59e0b',
+  BASIC:   '#807868', // ink-3
+  PRO:     '#2C5C7C', // azure
+  PREMIUM: '#B8852B', // ochre
 };
 
 const TIER_LABELS: Record<string, string> = {
@@ -50,7 +51,7 @@ const mockStats: GlobalDashboardStats = {
   ],
   recentActivity: [],
   monthlyGrowth: [
-    { month: 'Сен', orgs: 1, users: 8, revenue: 150000 },
+    { month: 'Сен', orgs: 1, users: 8,  revenue: 150000 },
     { month: 'Окт', orgs: 2, users: 12, revenue: 350000 },
     { month: 'Ноя', orgs: 4, users: 28, revenue: 520000 },
     { month: 'Дек', orgs: 5, users: 35, revenue: 680000 },
@@ -58,19 +59,29 @@ const mockStats: GlobalDashboardStats = {
     { month: 'Фев', orgs: 6, users: 40, revenue: 850000 },
   ],
   topOrganizations: [
-    { id: '1', name: 'TechStore KZ', deals: 320, revenue: 850000 },
-    { id: '2', name: 'MobileShop', deals: 245, revenue: 620000 },
-    { id: '3', name: 'ElectroWorld', deals: 190, revenue: 480000 },
-    { id: '4', name: 'SmartBuy', deals: 156, revenue: 390000 },
-    { id: '5', name: 'GadgetPro', deals: 120, revenue: 310000 },
+    { id: '1', name: 'TechStore KZ',  deals: 320, revenue: 850000 },
+    { id: '2', name: 'MobileShop',    deals: 245, revenue: 620000 },
+    { id: '3', name: 'ElectroWorld',  deals: 190, revenue: 480000 },
+    { id: '4', name: 'SmartBuy',      deals: 156, revenue: 390000 },
+    { id: '5', name: 'GadgetPro',     deals: 120, revenue: 310000 },
   ],
 };
 
 const tooltipStyle = {
-  backgroundColor: 'var(--color-card)',
-  border: '1px solid var(--color-border)',
-  borderRadius: '8px',
-  fontSize: '12px',
+  backgroundColor: 'var(--color-sheet)',
+  border: '1px solid var(--color-rule)',
+  borderRadius: 'var(--radius)',
+  fontSize: '11px',
+  fontFamily: 'var(--font-mono)',
+  color: 'var(--color-ink)',
+};
+
+const axisProps = {
+  stroke: 'var(--color-ink-4)',
+  fontSize: 11,
+  fontFamily: 'var(--font-mono)',
+  tickLine: false,
+  axisLine: false,
 };
 
 export function AnalyticsPage() {
@@ -94,49 +105,54 @@ export function AnalyticsPage() {
   const pieData = data.orgsByTier.map((item) => ({
     name: TIER_LABELS[item.tier] || item.tier,
     value: item.count,
-    color: TIER_COLORS[item.tier] || '#6366f1',
+    color: TIER_COLORS[item.tier] || '#807868',
   }));
 
   return (
     <div className="space-y-6 animate-in">
       <PageHeader
+        eyebrow="Платформа"
         title="Глобальная аналитика"
-        description="Аналитика по всей платформе"
+        description="Сводные показатели по всем организациям"
       />
 
       {/* Summary cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <SummaryCard label="Организаций" value={formatNumber(data.totalOrganizations)} />
+        <SummaryCard label="Организаций"  value={formatNumber(data.totalOrganizations)} />
         <SummaryCard label="Пользователей" value={formatNumber(data.totalUsers)} />
-        <SummaryCard label="Сделок" value={formatNumber(data.totalDeals)} />
-        <SummaryCard label="Общий доход" value={formatCurrency(data.totalRevenue)} />
+        <SummaryCard label="Сделок"       value={formatNumber(data.totalDeals)} />
+        <SummaryCard label="Общий доход"  value={formatCurrency(data.totalRevenue)} isMoney />
       </div>
 
       {/* Revenue over time */}
-      <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6">
-        <h3 className="text-lg font-semibold mb-4">Доход по месяцам</h3>
-        <ResponsiveContainer width="100%" height={350}>
+      <div className="rounded-[var(--radius)] border border-[var(--color-rule)] bg-[var(--color-sheet)] p-5">
+        <div className="section-mark mb-5">Доход по месяцам</div>
+        <ResponsiveContainer width="100%" height={320}>
           <AreaChart data={data.monthlyGrowth}>
             <defs>
               <linearGradient id="revenueGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                <stop offset="5%"  stopColor="var(--color-stamp)" stopOpacity={0.25} />
+                <stop offset="95%" stopColor="var(--color-stamp)" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
-            <XAxis dataKey="month" stroke="var(--color-muted-foreground)" fontSize={12} />
+            <CartesianGrid strokeDasharray="2 4" stroke="var(--color-rule)" vertical={false} />
+            <XAxis dataKey="month" {...axisProps} />
             <YAxis
-              stroke="var(--color-muted-foreground)"
-              fontSize={12}
+              {...axisProps}
+              width={48}
               tickFormatter={(v) => `${(v / 1000).toFixed(0)}K`}
             />
-            <Tooltip contentStyle={tooltipStyle} formatter={(value: number) => formatCurrency(value)} />
+            <Tooltip
+              contentStyle={tooltipStyle}
+              cursor={{ stroke: 'var(--color-rule-strong)', strokeWidth: 1 }}
+              formatter={(value: number) => [formatCurrency(value), 'Доход']}
+            />
             <Area
               type="monotone"
               dataKey="revenue"
               name="Доход"
-              stroke="#6366f1"
-              strokeWidth={2}
+              stroke="var(--color-stamp)"
+              strokeWidth={1.5}
               fill="url(#revenueGrad)"
             />
           </AreaChart>
@@ -145,17 +161,17 @@ export function AnalyticsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Orgs by tier */}
-        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6">
-          <h3 className="text-lg font-semibold mb-4">Организации по тарифам</h3>
-          <ResponsiveContainer width="100%" height={300}>
+        <div className="rounded-[var(--radius)] border border-[var(--color-rule)] bg-[var(--color-sheet)] p-5">
+          <div className="section-mark mb-5">Организации по тарифам</div>
+          <ResponsiveContainer width="100%" height={280}>
             <PieChart>
               <Pie
                 data={pieData}
                 cx="50%"
-                cy="50%"
-                innerRadius={60}
-                outerRadius={100}
-                paddingAngle={4}
+                cy="45%"
+                innerRadius={55}
+                outerRadius={90}
+                paddingAngle={3}
                 dataKey="value"
                 label={({ name, value }) => `${name}: ${value}`}
               >
@@ -165,7 +181,9 @@ export function AnalyticsPage() {
               </Pie>
               <Legend
                 formatter={(value) => (
-                  <span style={{ color: 'var(--color-foreground)', fontSize: '12px' }}>{value}</span>
+                  <span style={{ color: 'var(--color-ink-2)', fontSize: '11px', fontFamily: 'var(--font-mono)' }}>
+                    {value}
+                  </span>
                 )}
               />
               <Tooltip contentStyle={tooltipStyle} />
@@ -174,31 +192,31 @@ export function AnalyticsPage() {
         </div>
 
         {/* User growth */}
-        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6">
-          <h3 className="text-lg font-semibold mb-4">Рост пользователей</h3>
-          <ResponsiveContainer width="100%" height={300}>
+        <div className="rounded-[var(--radius)] border border-[var(--color-rule)] bg-[var(--color-sheet)] p-5">
+          <div className="section-mark mb-5">Рост пользователей и организаций</div>
+          <ResponsiveContainer width="100%" height={280}>
             <LineChart data={data.monthlyGrowth}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
-              <XAxis dataKey="month" stroke="var(--color-muted-foreground)" fontSize={12} />
-              <YAxis stroke="var(--color-muted-foreground)" fontSize={12} />
+              <CartesianGrid strokeDasharray="2 4" stroke="var(--color-rule)" vertical={false} />
+              <XAxis dataKey="month" {...axisProps} />
+              <YAxis {...axisProps} width={28} />
               <Tooltip contentStyle={tooltipStyle} />
               <Line
                 type="monotone"
                 dataKey="users"
                 name="Пользователи"
-                stroke="#8b5cf6"
-                strokeWidth={2}
-                dot={{ fill: '#8b5cf6', r: 4 }}
-                activeDot={{ r: 6 }}
+                stroke="var(--color-azure)"
+                strokeWidth={1.5}
+                dot={{ fill: 'var(--color-azure)', r: 3 }}
+                activeDot={{ r: 5 }}
               />
               <Line
                 type="monotone"
                 dataKey="orgs"
                 name="Организации"
-                stroke="#6366f1"
-                strokeWidth={2}
-                dot={{ fill: '#6366f1', r: 4 }}
-                activeDot={{ r: 6 }}
+                stroke="var(--color-stamp)"
+                strokeWidth={1.5}
+                dot={{ fill: 'var(--color-stamp)', r: 3 }}
+                activeDot={{ r: 5 }}
               />
             </LineChart>
           </ResponsiveContainer>
@@ -206,53 +224,70 @@ export function AnalyticsPage() {
       </div>
 
       {/* Deals volume */}
-      <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6">
-        <h3 className="text-lg font-semibold mb-4">Объём сделок по организациям</h3>
-        <ResponsiveContainer width="100%" height={350}>
+      <div className="rounded-[var(--radius)] border border-[var(--color-rule)] bg-[var(--color-sheet)] p-5">
+        <div className="section-mark mb-5">Объём сделок по организациям</div>
+        <ResponsiveContainer width="100%" height={320}>
           <BarChart
             data={data.topOrganizations}
             layout="vertical"
-            margin={{ left: 20 }}
+            margin={{ left: 8 }}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
-            <XAxis type="number" stroke="var(--color-muted-foreground)" fontSize={12} />
+            <CartesianGrid strokeDasharray="2 4" stroke="var(--color-rule)" horizontal={false} />
+            <XAxis type="number" {...axisProps} />
             <YAxis
               type="category"
               dataKey="name"
-              stroke="var(--color-muted-foreground)"
-              fontSize={12}
-              width={120}
+              {...axisProps}
+              width={110}
             />
-            <Tooltip contentStyle={tooltipStyle} />
-            <Bar dataKey="deals" name="Сделок" fill="#6366f1" radius={[0, 4, 4, 0]} />
+            <Tooltip
+              contentStyle={tooltipStyle}
+              cursor={{ fill: 'var(--color-highlight)', opacity: 0.3 }}
+            />
+            <Bar dataKey="deals" name="Сделок" fill="var(--color-azure)" radius={[0, 2, 2, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
 
-      {/* Most active organizations */}
-      <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6">
-        <h3 className="text-lg font-semibold mb-4">Самые активные организации</h3>
+      {/* Top organizations table */}
+      <div className="rounded-[var(--radius)] border border-[var(--color-rule)] bg-[var(--color-sheet)] overflow-hidden">
+        <div className="px-5 py-4 border-b border-[var(--color-rule)]">
+          <div className="section-mark">Самые активные организации</div>
+        </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <table className="w-full divide-y divide-[var(--color-rule)]">
             <thead>
-              <tr className="border-b border-[var(--color-border)]">
-                <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-[var(--color-muted-foreground)]">#</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-[var(--color-muted-foreground)]">Организация</th>
-                <th className="px-4 py-3 text-right text-xs font-semibold uppercase text-[var(--color-muted-foreground)]">Сделок</th>
-                <th className="px-4 py-3 text-right text-xs font-semibold uppercase text-[var(--color-muted-foreground)]">Доход</th>
+              <tr className="bg-[var(--color-paper-2)]/60">
+                {['#', 'Организация', 'Сделок', 'Доход'].map((h, i) => (
+                  <th
+                    key={h}
+                    className={`px-5 py-2.5 font-mono text-[0.625rem] font-medium uppercase tracking-[0.10em] text-[var(--color-ink-3)] ${i > 1 ? 'text-right' : 'text-left'}`}
+                  >
+                    {h}
+                  </th>
+                ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-[var(--color-rule)]">
               {data.topOrganizations.map((org, idx) => (
-                <tr key={org.id} className="border-b border-[var(--color-border)] last:border-0 hover:bg-[var(--color-muted)] transition-colors">
-                  <td className="px-4 py-3">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--color-primary)]/10 text-xs font-bold text-[var(--color-primary)]">
+                <tr
+                  key={org.id}
+                  className="hover:bg-[var(--color-highlight)]/40 transition-colors"
+                >
+                  <td className="px-5 py-3">
+                    <span className="font-mono text-[0.75rem] text-[var(--color-ink-4)]">
                       {idx + 1}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-sm font-medium">{org.name}</td>
-                  <td className="px-4 py-3 text-sm text-right">{formatNumber(org.deals)}</td>
-                  <td className="px-4 py-3 text-sm text-right font-semibold text-[var(--color-primary)]">{formatCurrency(org.revenue)}</td>
+                  <td className="px-5 py-3 text-[0.875rem] font-medium text-[var(--color-ink)]">
+                    {org.name}
+                  </td>
+                  <td className="px-5 py-3 text-right money text-[0.875rem] text-[var(--color-ink-2)]">
+                    {formatNumber(org.deals)}
+                  </td>
+                  <td className="px-5 py-3 text-right money text-[0.875rem] text-[var(--color-ink)]">
+                    {formatCurrency(org.revenue)}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -263,11 +298,18 @@ export function AnalyticsPage() {
   );
 }
 
-function SummaryCard({ label, value }: { label: string; value: string }) {
+function SummaryCard({ label, value, isMoney }: { label: string; value: string; isMoney?: boolean }) {
   return (
-    <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 hover:shadow-md transition-all duration-200">
-      <p className="text-sm text-[var(--color-muted-foreground)]">{label}</p>
-      <p className="text-2xl font-bold mt-1">{value}</p>
+    <div className="rounded-[var(--radius)] border border-[var(--color-rule)] bg-[var(--color-sheet)] px-5 py-4">
+      <p className="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.10em] text-[var(--color-ink-3)] mb-3">
+        {label}
+      </p>
+      <p
+        className={`text-[1.75rem] font-medium leading-none tracking-[-0.02em] text-[var(--color-ink)] ${isMoney ? 'money' : ''}`}
+        style={{ fontFamily: 'var(--font-display)' }}
+      >
+        {value}
+      </p>
     </div>
   );
 }

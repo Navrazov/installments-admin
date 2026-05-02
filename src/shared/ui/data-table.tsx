@@ -48,31 +48,31 @@ export function DataTable<T extends Record<string, unknown>>({
   };
 
   return (
-    <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-sm">
+    <div className="rounded-[var(--radius)] border border-[var(--color-rule)] bg-[var(--color-sheet)] overflow-hidden">
       {onSearch && (
-        <div className="p-4 border-b border-[var(--color-border)]">
-          <div className="relative max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--color-muted-foreground)]" />
+        <div className="px-4 py-3 border-b border-[var(--color-rule)] bg-[var(--color-paper-2)]/40">
+          <div className="relative max-w-xs">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--color-ink-4)]" />
             <Input
               type="text"
               value={searchValue}
               onChange={(e) => handleSearch(e.target.value)}
               placeholder={searchPlaceholder}
-              className="pl-10"
+              className="pl-9 h-8 text-[0.8125rem]"
             />
           </div>
         </div>
       )}
 
       <div className="overflow-x-auto">
-        <table className="w-full">
+        <table className="w-full divide-y divide-[var(--color-rule)]">
           <thead>
-            <tr className="border-b border-[var(--color-border)]">
+            <tr className="bg-[var(--color-paper-2)]/60">
               {columns.map((col) => (
                 <th
                   key={col.key}
                   className={cn(
-                    'px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]',
+                    'px-4 py-2.5 text-left font-mono text-[0.625rem] font-medium uppercase tracking-[0.10em] text-[var(--color-ink-3)]',
                     col.className
                   )}
                 >
@@ -81,10 +81,10 @@ export function DataTable<T extends Record<string, unknown>>({
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-[var(--color-rule)]">
             {isLoading ? (
               Array.from({ length: 5 }).map((_, rowIdx) => (
-                <tr key={rowIdx} className="border-b border-[var(--color-border)] last:border-0">
+                <tr key={rowIdx}>
                   {columns.map((col) => (
                     <td key={col.key} className="px-4 py-3">
                       <Skeleton className="h-4 w-full" />
@@ -94,7 +94,10 @@ export function DataTable<T extends Record<string, unknown>>({
               ))
             ) : data.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="px-4 py-12 text-center text-[var(--color-muted-foreground)]">
+                <td
+                  colSpan={columns.length}
+                  className="px-4 py-12 text-center font-mono text-[0.8125rem] text-[var(--color-ink-4)]"
+                >
                   {emptyMessage}
                 </td>
               </tr>
@@ -104,12 +107,15 @@ export function DataTable<T extends Record<string, unknown>>({
                   key={(item as Record<string, unknown>).id as string || idx}
                   onClick={() => onRowClick?.(item)}
                   className={cn(
-                    'border-b border-[var(--color-border)] last:border-0 transition-colors',
-                    onRowClick && 'cursor-pointer hover:bg-[var(--color-muted)]'
+                    'transition-colors',
+                    onRowClick && 'cursor-pointer hover:bg-[var(--color-highlight)]/40'
                   )}
                 >
                   {columns.map((col) => (
-                    <td key={col.key} className={cn('px-4 py-3 text-sm', col.className)}>
+                    <td
+                      key={col.key}
+                      className={cn('px-4 py-3 text-[0.875rem] text-[var(--color-ink)]', col.className)}
+                    >
                       {col.render
                         ? col.render(item)
                         : (item[col.key] as React.ReactNode) ?? '—'}
@@ -123,30 +129,30 @@ export function DataTable<T extends Record<string, unknown>>({
       </div>
 
       {total > limit && (
-        <div className="flex items-center justify-between px-4 py-3 border-t border-[var(--color-border)]">
-          <p className="text-sm text-[var(--color-muted-foreground)]">
-            Показано {(page - 1) * limit + 1}–{Math.min(page * limit, total)} из {total}
+        <div className="flex items-center justify-between px-4 py-2.5 border-t border-[var(--color-rule)] bg-[var(--color-paper-2)]/30">
+          <p className="font-mono text-[0.75rem] text-[var(--color-ink-3)]">
+            {(page - 1) * limit + 1}–{Math.min(page * limit, total)} из {total}
           </p>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => onPageChange?.(1)}
               disabled={page <= 1}
-              className="h-8 w-8"
+              className="h-7 w-7"
             >
-              <ChevronsLeft className="h-4 w-4" />
+              <ChevronsLeft className="h-3.5 w-3.5" />
             </Button>
             <Button
               variant="ghost"
               size="icon"
               onClick={() => onPageChange?.(page - 1)}
               disabled={page <= 1}
-              className="h-8 w-8"
+              className="h-7 w-7"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-3.5 w-3.5" />
             </Button>
-            <span className="px-3 py-1 text-sm font-medium">
+            <span className="px-3 font-mono text-[0.75rem] text-[var(--color-ink-2)]">
               {page} / {totalPages}
             </span>
             <Button
@@ -154,18 +160,18 @@ export function DataTable<T extends Record<string, unknown>>({
               size="icon"
               onClick={() => onPageChange?.(page + 1)}
               disabled={page >= totalPages}
-              className="h-8 w-8"
+              className="h-7 w-7"
             >
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-3.5 w-3.5" />
             </Button>
             <Button
               variant="ghost"
               size="icon"
               onClick={() => onPageChange?.(totalPages)}
               disabled={page >= totalPages}
-              className="h-8 w-8"
+              className="h-7 w-7"
             >
-              <ChevronsRight className="h-4 w-4" />
+              <ChevronsRight className="h-3.5 w-3.5" />
             </Button>
           </div>
         </div>
