@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import {
   Building2,
   Users,
@@ -27,14 +28,8 @@ import { PageHeader } from '@/shared/ui/page-header';
 import { StatCard } from '@/shared/ui/stat-card';
 import { SkeletonStats } from '@/shared/ui/skeleton';
 import { formatCurrency, formatDateTime, formatNumber } from '@/shared/lib/utils';
+import { useTheme } from '@/app/providers/theme-provider';
 import type { GlobalDashboardStats } from '@/shared/types';
-
-// Ledger palette — no indigo/purple
-const TIER_COLORS: Record<string, string> = {
-  BASIC: '#807868',   // ink-3
-  PRO:   '#2C5C7C',   // azure
-  PREMIUM: '#B8852B', // ochre
-};
 
 const TIER_LABELS: Record<string, string> = {
   BASIC: 'Basic',
@@ -54,37 +49,6 @@ const ACTION_LABELS: Record<string, string> = {
   SUBSCRIPTION_CHANGE: 'Смена тарифа',
 };
 
-// Mock data
-const mockStats: GlobalDashboardStats = {
-  totalOrganizations: 24,
-  activeOrganizations: 20,
-  suspendedOrganizations: 4,
-  totalUsers: 156,
-  totalDeals: 1420,
-  totalRevenue: 2850000,
-  totalClients: 890,
-  orgsByTier: [
-    { tier: 'BASIC', count: 10 },
-    { tier: 'PRO', count: 9 },
-    { tier: 'PREMIUM', count: 5 },
-  ],
-  recentActivity: [],
-  monthlyGrowth: [
-    { month: 'Окт', orgs: 2, users: 12, revenue: 350000 },
-    { month: 'Ноя', orgs: 4, users: 28, revenue: 520000 },
-    { month: 'Дек', orgs: 5, users: 35, revenue: 680000 },
-    { month: 'Янв', orgs: 3, users: 22, revenue: 450000 },
-    { month: 'Фев', orgs: 6, users: 40, revenue: 850000 },
-  ],
-  topOrganizations: [
-    { id: '1', name: 'TechStore KZ', deals: 320, revenue: 850000 },
-    { id: '2', name: 'MobileShop', deals: 245, revenue: 620000 },
-    { id: '3', name: 'ElectroWorld', deals: 190, revenue: 480000 },
-    { id: '4', name: 'SmartBuy', deals: 156, revenue: 390000 },
-    { id: '5', name: 'GadgetPro', deals: 120, revenue: 310000 },
-  ],
-};
-
 const tooltipStyle = {
   backgroundColor: 'var(--color-sheet)',
   border: '1px solid var(--color-rule)',
@@ -94,14 +58,38 @@ const tooltipStyle = {
   color: 'var(--color-ink)',
 };
 
+const EMPTY_STATS: GlobalDashboardStats = {
+  totalOrganizations: 0,
+  activeOrganizations: 0,
+  suspendedOrganizations: 0,
+  totalUsers: 0,
+  totalDeals: 0,
+  totalRevenue: 0,
+  totalClients: 0,
+  orgsByTier: [],
+  recentActivity: [],
+  monthlyGrowth: [],
+  topOrganizations: [],
+};
+
 export function DashboardPage() {
+  const { resolvedTheme } = useTheme();
+
+  const TIER_COLORS = useMemo(() => {
+    const s = getComputedStyle(document.documentElement);
+    return {
+      BASIC:   s.getPropertyValue('--color-ink-3').trim()  || '#807868',
+      PRO:     s.getPropertyValue('--color-azure').trim()  || '#2C5C7C',
+      PREMIUM: s.getPropertyValue('--color-ochre').trim()  || '#B8852B',
+    };
+  }, [resolvedTheme]);
+
   const { data: stats, isLoading } = useQuery<GlobalDashboardStats>({
     queryKey: ['global-dashboard'],
     queryFn: reportsApi.globalDashboard,
-    placeholderData: mockStats,
   });
 
-  const data = stats || mockStats;
+  const data = stats || EMPTY_STATS;
 
   if (isLoading) {
     return (

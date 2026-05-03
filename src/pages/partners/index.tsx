@@ -99,10 +99,10 @@ export function PartnersPage() {
       render: (u) => (
         <div className="flex items-center gap-3">
           <div className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-xs)] bg-[var(--color-paper-2)] border border-[var(--color-rule)] font-mono text-[0.6875rem] font-medium text-[var(--color-ink-2)]">
-            {u.firstName[0]}{u.lastName[0]}
+            {(u.firstName?.[0] ?? '?')}{(u.lastName?.[0] ?? '')}
           </div>
           <span className="text-[0.875rem] font-medium text-[var(--color-ink)]">
-            {u.firstName} {u.lastName}
+            {u.firstName || '—'} {u.lastName || ''}
           </span>
         </div>
       ),

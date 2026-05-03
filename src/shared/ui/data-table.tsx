@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Search, AlertCircle } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
 import { Input } from '@/shared/ui/input';
 import { Button } from '@/shared/ui/button';
@@ -23,6 +23,7 @@ interface DataTableProps<T> {
   searchPlaceholder?: string;
   onRowClick?: (item: T) => void;
   isLoading?: boolean;
+  isError?: boolean;
   emptyMessage?: string;
 }
 
@@ -37,6 +38,7 @@ export function DataTable<T extends Record<string, unknown>>({
   searchPlaceholder = 'Поиск...',
   onRowClick,
   isLoading,
+  isError,
   emptyMessage = 'Нет данных',
 }: DataTableProps<T>) {
   const [searchValue, setSearchValue] = useState('');
@@ -71,6 +73,7 @@ export function DataTable<T extends Record<string, unknown>>({
               {columns.map((col) => (
                 <th
                   key={col.key}
+                  scope="col"
                   className={cn(
                     'px-4 py-2.5 text-left font-mono text-[0.625rem] font-medium uppercase tracking-[0.10em] text-[var(--color-ink-3)]',
                     col.className
@@ -92,6 +95,17 @@ export function DataTable<T extends Record<string, unknown>>({
                   ))}
                 </tr>
               ))
+            ) : isError ? (
+              <tr>
+                <td colSpan={columns.length} className="px-4 py-12">
+                  <div className="flex flex-col items-center gap-3">
+                    <AlertCircle className="h-7 w-7 text-[var(--color-marker)] opacity-70" strokeWidth={1.5} />
+                    <p className="font-mono text-[0.8125rem] text-[var(--color-ink-4)]">
+                      Не удалось загрузить данные
+                    </p>
+                  </div>
+                </td>
+              </tr>
             ) : data.length === 0 ? (
               <tr>
                 <td
@@ -106,6 +120,14 @@ export function DataTable<T extends Record<string, unknown>>({
                 <tr
                   key={(item as Record<string, unknown>).id as string || idx}
                   onClick={() => onRowClick?.(item)}
+                  tabIndex={onRowClick ? 0 : undefined}
+                  role={onRowClick ? 'button' : undefined}
+                  onKeyDown={onRowClick ? (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onRowClick(item);
+                    }
+                  } : undefined}
                   className={cn(
                     'transition-colors',
                     onRowClick && 'cursor-pointer hover:bg-[var(--color-highlight)]/40'
@@ -139,6 +161,7 @@ export function DataTable<T extends Record<string, unknown>>({
               size="icon"
               onClick={() => onPageChange?.(1)}
               disabled={page <= 1}
+              aria-label="В начало"
               className="h-7 w-7"
             >
               <ChevronsLeft className="h-3.5 w-3.5" />
@@ -148,6 +171,7 @@ export function DataTable<T extends Record<string, unknown>>({
               size="icon"
               onClick={() => onPageChange?.(page - 1)}
               disabled={page <= 1}
+              aria-label="Назад"
               className="h-7 w-7"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
@@ -160,6 +184,7 @@ export function DataTable<T extends Record<string, unknown>>({
               size="icon"
               onClick={() => onPageChange?.(page + 1)}
               disabled={page >= totalPages}
+              aria-label="Вперёд"
               className="h-7 w-7"
             >
               <ChevronRight className="h-3.5 w-3.5" />
@@ -169,6 +194,7 @@ export function DataTable<T extends Record<string, unknown>>({
               size="icon"
               onClick={() => onPageChange?.(totalPages)}
               disabled={page >= totalPages}
+              aria-label="В конец"
               className="h-7 w-7"
             >
               <ChevronsRight className="h-3.5 w-3.5" />

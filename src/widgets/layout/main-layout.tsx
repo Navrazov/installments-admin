@@ -1,10 +1,12 @@
+import { useState } from 'react';
 import { Outlet, Navigate } from 'react-router-dom';
 import { Sidebar } from '@/widgets/layout/sidebar';
-import { Topbar } from '@/widgets/layout/topbar';
 import { useAuth } from '@/app/providers/auth-provider';
+import { cn } from '@/shared/lib/utils';
 
 export function MainLayout() {
   const { isAuthenticated, isLoading } = useAuth();
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   if (isLoading) {
     return (
@@ -27,9 +29,8 @@ export function MainLayout() {
 
   return (
     <div className="min-h-screen bg-[var(--color-paper)]">
-      <Sidebar />
-      <div className="pl-[248px] transition-all duration-300">
-        <Topbar />
+      <Sidebar collapsed={sidebarCollapsed} onCollapsedChange={setSidebarCollapsed} />
+      <div className={cn('transition-all duration-300', sidebarCollapsed ? 'pl-[64px]' : 'pl-[248px]')}>
         <main className="p-6">
           <Outlet />
         </main>

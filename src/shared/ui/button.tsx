@@ -13,7 +13,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   default:
     'bg-[var(--color-ink)] text-[var(--color-paper)] hover:bg-[var(--color-primary-hover)]',
   destructive:
-    'bg-[var(--color-marker)] text-[var(--color-paper)] hover:bg-[#a82c17]',
+    'bg-[var(--color-marker)] text-[var(--color-paper)] hover:opacity-90',
   outline:
     'border border-[var(--color-rule)] bg-transparent text-[var(--color-ink)] hover:bg-[var(--color-paper-2)] hover:border-[var(--color-rule-strong)]',
   secondary:

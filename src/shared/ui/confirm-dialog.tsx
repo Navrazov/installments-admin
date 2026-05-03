@@ -1,5 +1,4 @@
 import { AlertTriangle, X } from 'lucide-react';
-import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
 
 interface ConfirmDialogProps {
@@ -27,58 +26,54 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   if (!open) return null;
 
+  const iconBg =
+    variant === 'danger'
+      ? 'bg-[var(--color-marker-soft)] text-[var(--color-marker)]'
+      : 'bg-[var(--color-ochre-soft)] text-[var(--color-ochre)]';
+
+  const confirmVariant =
+    variant === 'danger' ? 'destructive' :
+    variant === 'warning' ? 'secondary' : 'default';
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-md rounded-xl bg-[var(--color-card)] border border-[var(--color-border)] p-6 shadow-xl animate-in">
-        <Button
-          variant="ghost"
-          size="icon"
+      <div
+        className="fixed inset-0 bg-[rgb(26_23_20_/_0.32)] backdrop-blur-[2px]"
+        onClick={onClose}
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="relative z-10 w-full max-w-md rounded-[var(--radius-lg)] bg-[var(--color-card)] border border-[var(--color-border)] p-6 shadow-[var(--shadow-xl)] animate-in"
+      >
+        <button
           onClick={onClose}
-          className="absolute top-4 right-4 h-8 w-8"
+          aria-label="Закрыть"
+          className="absolute top-4 right-4 rounded-[var(--radius-xs)] p-1 text-[var(--color-muted-foreground)] transition-colors hover:bg-[var(--color-muted)] hover:text-[var(--color-foreground)]"
         >
           <X className="h-4 w-4" />
-        </Button>
+        </button>
 
         <div className="flex items-start gap-4">
           {variant !== 'default' && (
-            <div
-              className={cn(
-                'rounded-full p-2',
-                variant === 'danger' ? 'bg-red-500/10' : 'bg-amber-500/10'
-              )}
-            >
-              <AlertTriangle
-                className={cn(
-                  'h-5 w-5',
-                  variant === 'danger' ? 'text-red-500' : 'text-amber-500'
-                )}
-              />
+            <div className={`rounded-full p-2 shrink-0 ${iconBg}`}>
+              <AlertTriangle className="h-5 w-5" />
             </div>
           )}
-          <div className="flex-1">
+          <div className="flex-1 pr-6">
             <h3 className="text-lg font-semibold text-[var(--color-foreground)]">{title}</h3>
             <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">{description}</p>
           </div>
         </div>
 
         <div className="mt-6 flex items-center justify-end gap-3">
-          <Button
-            variant="outline"
-            onClick={onClose}
-            disabled={isLoading}
-          >
+          <Button variant="outline" onClick={onClose} disabled={isLoading}>
             {cancelText}
           </Button>
-          <Button
-            variant={variant === 'danger' ? 'destructive' : 'default'}
-            onClick={onConfirm}
-            disabled={isLoading}
-            className={variant === 'warning' ? 'bg-amber-600 hover:bg-amber-700 text-white' : undefined}
-          >
+          <Button variant={confirmVariant} onClick={onConfirm} disabled={isLoading}>
             {isLoading ? (
               <span className="flex items-center gap-2">
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                 Загрузка...
               </span>
             ) : (
