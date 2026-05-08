@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from 'react';
 import { authApi } from '@/shared/api/auth';
+import { isPlatformAdmin } from '@/shared/lib/roles';
 import type { User, LoginRequest } from '@/shared/types';
 
 interface AuthContextType {
@@ -13,7 +14,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const ALLOWED_ROLES = ['SUPER_ADMIN', 'ADMIN_PARTNER', 'super_admin', 'admin_partner'];
+const ACCESS_DENIED = 'Недостаточно прав для доступа к админ-панели';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -27,11 +28,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       const userData = await authApi.me();
-      if (!ALLOWED_ROLES.includes(userData.role)) {
+      if (!isPlatformAdmin(userData)) {
         localStorage.removeItem('admin_access_token');
         localStorage.removeItem('admin_refresh_token');
         setUser(null);
-        throw new Error('Недостаточно прав для доступа к админ-панели');
+        throw new Error(ACCESS_DENIED);
       }
       setUser(userData);
     } catch {
@@ -45,13 +46,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (data: LoginRequest) => {
     const response = await authApi.login(data);
-    if (!ALLOWED_ROLES.includes(response.user.role)) {
-      throw new Error('Недостаточно прав для доступа к админ-панели');
+    if (!isPlatformAdmin(response.user)) {
+      throw new Error(ACCESS_DENIED);
     }
-    const accessToken = response.tokens?.accessToken ?? (response as any).accessToken;
-    const refreshToken = response.tokens?.refreshToken ?? (response as any).refreshToken;
-    localStorage.setItem('admin_access_token', accessToken);
-    localStorage.setItem('admin_refresh_token', refreshToken);
+    localStorage.setItem('admin_access_token', response.tokens.accessToken);
+    localStorage.setItem('admin_refresh_token', response.tokens.refreshToken);
     setUser(response.user);
   };
 

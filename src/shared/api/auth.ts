@@ -1,17 +1,20 @@
 import { apiClient } from '@/shared/api/client';
+import { toUser } from '@/shared/lib/transform';
 import type { LoginRequest, LoginResponse, User } from '@/shared/types';
+
+const normalizeLogin = (raw: any): LoginResponse => {
+  // Backend returns flat { accessToken, refreshToken, user };
+  // older shape was { tokens: {...}, user }.
+  const tokens = raw.tokens
+    ? raw.tokens
+    : { accessToken: raw.accessToken, refreshToken: raw.refreshToken };
+  return { tokens, user: toUser(raw.user) };
+};
 
 export const authApi = {
   login: async (data: LoginRequest): Promise<LoginResponse> => {
     const response = await apiClient.post('/auth/login', data);
-    const raw = response.data;
-    // Normalize: backend returns flat { accessToken, refreshToken, user }
-    // but admin expects { tokens: { accessToken, refreshToken }, user }
-    if (raw.tokens) return raw;
-    return {
-      tokens: { accessToken: raw.accessToken, refreshToken: raw.refreshToken },
-      user: raw.user,
-    };
+    return normalizeLogin(response.data);
   },
 
   logout: async (): Promise<void> => {
@@ -25,11 +28,11 @@ export const authApi = {
 
   refresh: async (refreshToken: string): Promise<LoginResponse> => {
     const response = await apiClient.post('/auth/refresh', { refreshToken });
-    return response.data;
+    return normalizeLogin(response.data);
   },
 
   me: async (): Promise<User> => {
     const response = await apiClient.get('/auth/me');
-    return response.data;
+    return toUser(response.data);
   },
 };

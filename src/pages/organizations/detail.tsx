@@ -14,12 +14,13 @@ import {
 import { toast } from 'sonner';
 import { extractApiError } from '@/shared/lib/api-error';
 import { organizationsApi } from '@/shared/api/organizations';
+import { usersApi } from '@/shared/api/users';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { SkeletonStats, SkeletonCard } from '@/shared/ui/skeleton';
 import { formatDate, formatNumber } from '@/shared/lib/utils';
-import type { Organization, Branch, User, SubscriptionTier } from '@/shared/types';
+import type { Organization, PaginatedResponse, SubscriptionTier, User } from '@/shared/types';
 
 type BadgeVariant = 'default' | 'destructive' | 'success' | 'warning' | 'info' | 'solid' | 'secondary' | 'outline';
 
@@ -50,15 +51,9 @@ export function OrganizationDetailPage() {
     enabled: !!id,
   });
 
-  const { data: branches } = useQuery<Branch[]>({
-    queryKey: ['organization-branches', id],
-    queryFn: () => organizationsApi.getBranches(id!),
-    enabled: !!id,
-  });
-
-  const { data: usersData } = useQuery<{ data: User[] }>({
+  const { data: usersData } = useQuery<PaginatedResponse<User>>({
     queryKey: ['organization-users', id],
-    queryFn: () => organizationsApi.getUsers(id!),
+    queryFn: () => usersApi.getAll({ organizationId: id!, limit: 100 }),
     enabled: !!id,
   });
 
@@ -111,6 +106,7 @@ export function OrganizationDetailPage() {
   }
 
   const users = usersData?.data || [];
+  const branches = org.branches || [];
   const tierBadge = TIER_BADGE[org.subscriptionTier];
   const statusBadge = STATUS_BADGE[org.subscriptionStatus];
 
@@ -202,7 +198,7 @@ export function OrganizationDetailPage() {
             />
             <StatItem
               label="Филиалов"
-              value={formatNumber(org._count?.branches || branches?.length || 0)}
+              value={formatNumber(org._count?.branches || branches.length)}
               max={org.maxBranches}
             />
             <StatItem
@@ -304,9 +300,9 @@ export function OrganizationDetailPage() {
       <div className="rounded-[var(--radius)] border border-[var(--color-rule)] bg-[var(--color-sheet)] p-6">
         <div className="section-mark mb-5">
           <GitBranch className="h-3.5 w-3.5" strokeWidth={1.5} />
-          Филиалы ({branches?.length || 0})
+          Филиалы ({branches.length})
         </div>
-        {!branches || branches.length === 0 ? (
+        {branches.length === 0 ? (
           <p className="font-mono text-[0.8125rem] text-[var(--color-ink-4)]">Нет филиалов</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

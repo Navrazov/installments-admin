@@ -1,7 +1,7 @@
 import { apiClient } from '@/shared/api/client';
+import { toOrganization } from '@/shared/lib/transform';
 import type {
   Organization,
-  Branch,
   PaginatedResponse,
   PaginationParams,
   SubscriptionTier,
@@ -12,15 +12,28 @@ export interface OrganizationFilters extends PaginationParams {
   status?: string;
 }
 
+interface BackendOrgListResponse {
+  organizations: unknown[];
+  total: number;
+}
+
 export const organizationsApi = {
   getAll: async (params?: OrganizationFilters): Promise<PaginatedResponse<Organization>> => {
-    const response = await apiClient.get('/organizations', { params });
-    return response.data;
+    const { data } = await apiClient.get<BackendOrgListResponse>('/organizations', { params });
+    const page = params?.page ?? 1;
+    const limit = params?.limit ?? 20;
+    return {
+      data: (data.organizations ?? []).map(toOrganization),
+      total: data.total ?? 0,
+      page,
+      limit,
+      totalPages: limit > 0 ? Math.ceil((data.total ?? 0) / limit) : 0,
+    };
   },
 
   getById: async (id: string): Promise<Organization> => {
-    const response = await apiClient.get(`/organizations/${id}`);
-    return response.data;
+    const { data } = await apiClient.get(`/organizations/${id}`);
+    return toOrganization(data);
   },
 
   create: async (data: {
@@ -32,34 +45,37 @@ export const organizationsApi = {
     subscriptionTier: SubscriptionTier;
   }): Promise<Organization> => {
     const response = await apiClient.post('/organizations', data);
-    return response.data;
+    return toOrganization(response.data);
   },
 
   update: async (id: string, data: Partial<Organization>): Promise<Organization> => {
     const response = await apiClient.patch(`/organizations/${id}`, data);
-    return response.data;
+    return toOrganization(response.data);
   },
 
   suspend: async (id: string): Promise<Organization> => {
     const response = await apiClient.post(`/organizations/${id}/suspend`);
-    return response.data;
+    return toOrganization(response.data);
   },
 
   activate: async (id: string): Promise<Organization> => {
     const response = await apiClient.post(`/organizations/${id}/activate`);
-    return response.data;
+    return toOrganization(response.data);
   },
 
   updateSubscription: async (
     id: string,
-    data: { tier: SubscriptionTier }
+    data: { tier: SubscriptionTier },
   ): Promise<Organization> => {
     const response = await apiClient.post(`/organizations/${id}/subscription`, { tier: data.tier });
-    return response.data;
+    return toOrganization(response.data);
   },
 
-  addBranch: async (orgId: string, data: { name: string; address?: string; phone?: string }): Promise<Branch> => {
-    const response = await apiClient.post(`/organizations/${orgId}/branches`, data);
-    return response.data;
+  addBranch: async (
+    orgId: string,
+    branch: { name: string; address?: string; phone?: string },
+  ): Promise<Organization> => {
+    const response = await apiClient.post(`/organizations/${orgId}/branches`, branch);
+    return toOrganization(response.data);
   },
 };

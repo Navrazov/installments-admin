@@ -56,6 +56,7 @@ export interface Organization {
   maxUsers: number;
   maxBranches: number;
   maxDealsPerMonth: number;
+  branches?: Branch[];
   trialEndsAt?: string;
   subscriptionEndsAt?: string;
   createdAt: string;

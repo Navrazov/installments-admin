@@ -17,6 +17,7 @@ import {
   User as UserIcon,
 } from 'lucide-react';
 import { cn, getInitials } from '@/shared/lib/utils';
+import { isSuperAdmin } from '@/shared/lib/roles';
 import { useAuth } from '@/app/providers/auth-provider';
 import { useTheme } from '@/app/providers/theme-provider';
 
@@ -39,7 +40,7 @@ export function Sidebar({ collapsed = false, onCollapsedChange }: SidebarProps) 
   const { user, logout } = useAuth();
   const { toggleTheme } = useTheme();
   const navigate = useNavigate();
-  const isSuperAdmin = user?.role === 'SUPER_ADMIN' || user?.role === 'super_admin';
+  const userIsSuperAdmin = isSuperAdmin(user);
 
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
@@ -67,10 +68,7 @@ export function Sidebar({ collapsed = false, onCollapsedChange }: SidebarProps) 
     navigate('/login');
   };
 
-  const roleName =
-    user?.role === 'SUPER_ADMIN' || user?.role === 'super_admin'
-      ? 'Супер-админ'
-      : 'Админ-партнёр';
+  const roleName = userIsSuperAdmin ? 'Супер-админ' : 'Админ-партнёр';
 
   return (
     <aside
@@ -107,7 +105,7 @@ export function Sidebar({ collapsed = false, onCollapsedChange }: SidebarProps) 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
         {navItems
-          .filter((item) => !item.superAdminOnly || isSuperAdmin)
+          .filter((item) => !item.superAdminOnly || userIsSuperAdmin)
           .map((item) => (
             <NavLink
               key={item.to}

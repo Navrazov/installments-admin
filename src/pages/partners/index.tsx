@@ -13,6 +13,7 @@ import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
 import { useAuth } from '@/app/providers/auth-provider';
 import { formatDate } from '@/shared/lib/utils';
+import { isSuperAdmin } from '@/shared/lib/roles';
 import type { User, PaginatedResponse } from '@/shared/types';
 
 type BadgeVariant = 'default' | 'destructive' | 'success' | 'warning' | 'info' | 'solid' | 'secondary' | 'outline';
@@ -25,8 +26,7 @@ const STATUS_BADGE: Record<string, { label: string; variant: BadgeVariant }> = {
 
 export function PartnersPage() {
   const { user: currentUser } = useAuth();
-  const isSuperAdmin =
-    currentUser?.role === 'SUPER_ADMIN' || currentUser?.role === 'super_admin';
+  const userIsSuperAdmin = isSuperAdmin(currentUser);
   const queryClient = useQueryClient();
 
   const [page, setPage] = useState(1);
@@ -43,7 +43,7 @@ export function PartnersPage() {
 
   const { data, isLoading } = useQuery<PaginatedResponse<User>>({
     queryKey: ['partners', page, search],
-    queryFn: () => usersApi.getAll({ page, limit: 20, search, role: 'ADMIN_PARTNER' }),
+    queryFn: () => usersApi.getAll({ page, limit: 20, search, role: 'admin_partner' }),
   });
 
   const inviteMutation = useMutation({
@@ -140,7 +140,7 @@ export function PartnersPage() {
         </span>
       ),
     },
-    ...(isSuperAdmin
+    ...(userIsSuperAdmin
       ? [
           {
             key: 'actions',
@@ -186,7 +186,7 @@ export function PartnersPage() {
         title="Партнёры"
         description="Управление админ-партнёрами платформы"
         action={
-          isSuperAdmin ? (
+          userIsSuperAdmin ? (
             <Button onClick={() => setInviteOpen(true)}>
               <UserPlus className="h-4 w-4" />
               Пригласить партнёра

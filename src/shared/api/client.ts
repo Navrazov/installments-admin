@@ -66,7 +66,8 @@ apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
     const status = error.response?.status;
-    if (status && status !== 401) {
+    const silent = (error.config as { silent?: boolean } | undefined)?.silent;
+    if (status && status !== 401 && !silent) {
       const message = extractApiError(error);
       toast.error(message);
     }

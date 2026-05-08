@@ -145,7 +145,7 @@ export function AnalyticsPage() {
             <Tooltip
               contentStyle={tooltipStyle}
               cursor={{ stroke: 'var(--color-rule-strong)', strokeWidth: 1 }}
-              formatter={(value: number) => [formatCurrency(value), 'Доход']}
+              formatter={(value) => [formatCurrency(Number(value)), 'Доход']}
             />
             <Area
               type="monotone"
